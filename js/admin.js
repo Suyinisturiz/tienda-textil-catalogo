@@ -22,6 +22,24 @@
         PRODUCTOS: 'loyliz_cache_productos_v1'
     };
     const SIZES_AVAILABLE = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Única'];
+    const QUICK_TEXTILE_COLORS = [
+        { name: 'Azul Marino', hex: '#152942' },
+        { name: 'Negro Ónix', hex: '#18181B' },
+        { name: 'Blanco Puro', hex: '#F8FAFC' },
+        { name: 'Palo de Rosa', hex: '#D48C95' },
+        { name: 'Verde Quirúrgico', hex: '#0F766E' },
+        { name: 'Vino Tinto', hex: '#7F1D1D' },
+        { name: 'Gris Plomo', hex: '#64748B' },
+        { name: 'Marfil Textil', hex: '#E9D8C0' }
+    ];
+
+    function escapeAttr(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
 
     // Marcador SVG institucional de contingencia
     const FALLBACK_PLACEHOLDER = `data:image/svg+xml;utf8,${encodeURIComponent(`
@@ -565,6 +583,17 @@
                 tallasStr = prod.tallas;
             }
 
+            const specsObj = (prod.especificaciones && typeof prod.especificaciones === 'object') ? prod.especificaciones : {};
+            const colorVariants = Array.isArray(specsObj.variantes_color) ? specsObj.variantes_color : [];
+            const swatchesHtml = colorVariants.length > 0
+                ? `<div class="flex items-center gap-1 mt-1" title="Colores configurados: ${escapeAttr(colorVariants.map(c => c.nombre).join(', '))}">
+                    ${colorVariants.slice(0, 6).map(c => `
+                        <span class="inline-block w-3 h-3 rounded-full border border-gray-300 shadow-xs" style="background-color: ${escapeAttr(c.hex || '#152942')};"></span>
+                    `).join('')}
+                    ${colorVariants.length > 6 ? `<span class="text-[10px] text-gray-400 font-bold">+${colorVariants.length - 6}</span>` : ''}
+                   </div>`
+                : '';
+
             tr.innerHTML = `
                 <!-- Miniatura -->
                 <td class="py-3 px-4">
@@ -582,6 +611,7 @@
                 <td class="py-3 px-4 max-w-xs">
                     <span class="font-display font-bold text-brand-navy block truncate" title="${nombre}">${nombre}</span>
                     <span class="text-[11px] text-gray-500 block truncate" title="${tela}">${tela}</span>
+                    ${swatchesHtml}
                 </td>
 
                 <!-- Línea / Categoría -->
@@ -704,8 +734,8 @@
         prodColoresInput.value = specs.colores || '';
         prodUsoInput.value = specs.uso_recomendado || specs.uso || '';
 
-        // Filtrar campos estándar de UI para no duplicarlos en la lista de especificaciones libres
-        const reservedKeys = ['genero', 'gender', 'colores', 'colors', 'uso_recomendado', 'uso', 'use'];
+        // Filtrar campos estándar de UI y variantes_color para no duplicarlos en la lista de especificaciones libres
+        const reservedKeys = ['genero', 'gender', 'colores', 'colors', 'uso_recomendado', 'uso', 'use', 'variantes_color'];
         const customSpecs = {};
         Object.entries(specs).forEach(([k, v]) => {
             if (!reservedKeys.includes(k.toLowerCase().trim())) {
@@ -730,10 +760,30 @@
             cb.checked = selectedSizes.includes(cb.value);
         });
 
-        // Llenar imágenes existentes
+        // Mapear variantes de color existentes por URL para restaurar tono y nombre en cada foto
+        const existingVariants = Array.isArray(specs.variantes_color) ? specs.variantes_color : [];
+        const colorByUrl = new Map();
+        existingVariants.forEach(v => {
+            if (!v || typeof v !== 'object') return;
+            const urls = Array.isArray(v.imageUrls) && v.imageUrls.length > 0
+                ? v.imageUrls
+                : (v.imageUrl ? [v.imageUrl] : []);
+            urls.forEach(u => {
+                if (u) {
+                    colorByUrl.set(String(u).trim(), {
+                        colorName: v.nombre || '',
+                        colorHex: v.hex || '#152942'
+                    });
+                }
+            });
+        });
+
+        // Llenar imágenes existentes ordenadas
         stagedImages = [];
         if (Array.isArray(product.producto_imagenes)) {
-            product.producto_imagenes.forEach((img, idx) => {
+            const sortedImgs = [...product.producto_imagenes].sort((a, b) => (a.orden || 999) - (b.orden || 999));
+            sortedImgs.forEach((img, idx) => {
+                const matchedColor = colorByUrl.get(String(img.url_imagen || '').trim());
                 stagedImages.push({
                     id: img.id,
                     isExisting: true,
@@ -741,7 +791,9 @@
                     previewUrl: img.url_imagen,
                     isPrincipal: Boolean(img.es_principal),
                     orden: typeof img.orden === 'number' ? img.orden : idx + 1,
-                    altText: img.alt_text || ''
+                    altText: img.alt_text || '',
+                    colorName: matchedColor ? matchedColor.colorName : '',
+                    colorHex: matchedColor ? matchedColor.colorHex : '#152942'
                 });
             });
         }
@@ -1049,7 +1101,9 @@
                     previewUrl: compressed.previewUrl,
                     originalSize: compressed.originalSize,
                     compressedSize: compressed.compressedSize,
-                    isPrincipal: isFirst
+                    isPrincipal: isFirst,
+                    colorName: '',
+                    colorHex: '#152942'
                 });
             } catch (err) {
                 console.error('[LOYLIZ Admin] Error comprimiendo imagen:', err);
@@ -1079,41 +1133,122 @@
 
         stagedImages.forEach((img, idx) => {
             const card = document.createElement('div');
-            card.className = `relative rounded-2xl overflow-hidden border-2 transition-all p-1 bg-white shadow-xs group ${
+            card.className = `relative rounded-2xl overflow-hidden border-2 transition-all p-2 bg-white shadow-xs group flex flex-col gap-2 ${
                 img.isPrincipal ? 'border-brand-gold ring-2 ring-brand-gold/40' : 'border-gray-200'
             }`;
 
             let sizePill = '';
             if (!img.isExisting && img.originalSize && img.compressedSize) {
                 const savings = Math.round((1 - (img.compressedSize / img.originalSize)) * 100);
-                sizePill = `<span class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 mt-0.5 block truncate">
+                sizePill = `<span class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
                     ${formatFileSize(img.compressedSize)} (-${savings}%)
                 </span>`;
             }
 
+            const currentHex = img.colorHex || '#152942';
+            const currentName = img.colorName || '';
+
+            const quickDotsHtml = QUICK_TEXTILE_COLORS.map(preset => `
+                <button type="button"
+                        data-action="quick-color"
+                        data-hex="${preset.hex}"
+                        data-name="${escapeAttr(preset.name)}"
+                        title="${escapeAttr(preset.name)}"
+                        class="w-4 h-4 rounded-full border border-gray-300 hover:scale-125 transition-transform shrink-0 focus:outline-none focus:ring-1 focus:ring-brand-navy"
+                        style="background-color: ${preset.hex};"></button>
+            `).join('');
+
             card.innerHTML = `
-                <div class="h-28 rounded-xl overflow-hidden bg-gray-100 relative">
-                    <img src="${img.previewUrl}" alt="Foto ${idx + 1}" class="w-full h-full object-cover">
+                <div class="h-36 rounded-xl overflow-hidden bg-gray-100 relative">
+                    <img src="${img.previewUrl}" alt="Foto ${idx + 1}" class="w-full h-full object-cover object-top">
                     <!-- Botón Estrella para Foto Principal -->
                     <button type="button" data-action="set-principal" data-index="${idx}"
                             class="absolute top-1.5 left-1.5 p-1.5 rounded-lg backdrop-blur-sm transition ${
-                                img.isPrincipal ? 'bg-brand-navy text-brand-gold shadow' : 'bg-black/40 text-white/80 hover:text-white'
+                                img.isPrincipal ? 'bg-brand-navy text-brand-gold shadow' : 'bg-black/45 text-white/85 hover:text-white'
                             }" title="${img.isPrincipal ? 'Foto Principal Oficial' : 'Marcar como Foto Principal'}">
                         <i data-lucide="star" class="w-3.5 h-3.5 ${img.isPrincipal ? 'fill-brand-gold' : ''}"></i>
                     </button>
                     <!-- Botón Eliminar Miniatura -->
                     <button type="button" data-action="remove-thumb" data-index="${idx}"
-                            class="absolute top-1.5 right-1.5 p-1.5 rounded-lg bg-black/40 text-white hover:bg-rose-600 transition" title="Quitar foto">
+                            class="absolute top-1.5 right-1.5 p-1.5 rounded-lg bg-black/45 text-white hover:bg-rose-600 transition" title="Quitar foto">
                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     </button>
+                    <!-- Etiqueta visual de color asignado sobre la foto -->
+                    <div class="color-preview-pill ${currentName ? '' : 'hidden'} absolute bottom-1.5 left-1.5 right-1.5 px-2 py-0.5 rounded-full bg-brand-navy/85 backdrop-blur-sm text-white text-[10px] font-bold flex items-center gap-1.5 truncate border border-white/20">
+                        <span class="color-preview-dot w-2.5 h-2.5 rounded-full border border-white/70 shrink-0" style="background-color: ${escapeAttr(currentHex)};"></span>
+                        <span class="color-preview-text truncate">${escapeAttr(currentName)}</span>
+                    </div>
                 </div>
-                <div class="p-1.5 text-center">
-                    <span class="text-[10px] font-bold text-brand-navy block truncate">
-                        ${img.isPrincipal ? '★ Principal' : `Vista ${idx + 1}`}
+
+                <!-- Encabezado de orden y ahorro WebP -->
+                <div class="flex items-center justify-between gap-1 px-0.5">
+                    <span class="text-[10px] font-bold text-brand-navy truncate">
+                        ${img.isPrincipal ? '★ Portada' : `Vista ${idx + 1}`}
                     </span>
                     ${sizePill}
                 </div>
+
+                <!-- Selector de Color de la Prenda en esta Foto -->
+                <div class="p-2 rounded-xl bg-gray-50 border border-gray-200/80 space-y-2">
+                    <div class="flex items-center gap-1.5">
+                        <input type="color"
+                               value="${escapeAttr(currentHex)}"
+                               title="Elegir tono exacto"
+                               class="img-color-hex w-7 h-7 rounded-lg border border-gray-300 cursor-pointer bg-white p-0.5 shrink-0">
+                        <input type="text"
+                               value="${escapeAttr(currentName)}"
+                               placeholder="Color (ej: Azul Marino)"
+                               class="img-color-name flex-1 min-w-0 px-2 py-1 rounded-lg border border-gray-200 bg-white text-[11px] font-medium text-brand-navy focus:outline-none focus:border-brand-navy">
+                    </div>
+                    <div class="flex items-center justify-between gap-1">
+                        <div class="flex items-center gap-1 flex-wrap">
+                            ${quickDotsHtml}
+                        </div>
+                        <button type="button" data-action="clear-color" title="Quitar color de esta foto"
+                                class="text-[10px] text-gray-400 hover:text-rose-600 font-bold px-1">✕</button>
+                    </div>
+                </div>
             `;
+
+            const hexInput = card.querySelector('.img-color-hex');
+            const nameInput = card.querySelector('.img-color-name');
+            const previewPill = card.querySelector('.color-preview-pill');
+            const previewDot = card.querySelector('.color-preview-dot');
+            const previewText = card.querySelector('.color-preview-text');
+
+            function syncColorUI() {
+                const nameVal = (img.colorName || '').trim();
+                const hexVal = img.colorHex || '#152942';
+                if (previewDot) previewDot.style.backgroundColor = hexVal;
+                if (previewText) previewText.textContent = nameVal;
+                if (previewPill) previewPill.classList.toggle('hidden', !nameVal);
+            }
+
+            hexInput.addEventListener('input', (ev) => {
+                img.colorHex = ev.target.value;
+                syncColorUI();
+            });
+
+            nameInput.addEventListener('input', (ev) => {
+                img.colorName = ev.target.value;
+                syncColorUI();
+            });
+
+            card.querySelectorAll('button[data-action="quick-color"]').forEach(qBtn => {
+                qBtn.addEventListener('click', () => {
+                    img.colorHex = qBtn.dataset.hex;
+                    img.colorName = qBtn.dataset.name;
+                    hexInput.value = img.colorHex;
+                    nameInput.value = img.colorName;
+                    syncColorUI();
+                });
+            });
+
+            card.querySelector('button[data-action="clear-color"]').addEventListener('click', () => {
+                img.colorName = '';
+                nameInput.value = '';
+                syncColorUI();
+            });
 
             card.querySelector('button[data-action="set-principal"]').addEventListener('click', () => {
                 stagedImages.forEach((item, i) => { item.isPrincipal = (i === idx); });
@@ -1271,15 +1406,17 @@
                         .getPublicUrl(filePath);
 
                     const publicUrl = urlData?.publicUrl || '';
+                    imgItem.uploadedUrl = publicUrl;
 
                     // Insertar fila en 'producto_imagenes'
                     const globalIndex = stagedImages.indexOf(imgItem);
+                    const colorTag = (imgItem.colorName || '').trim();
                     const { error: imgInsertError } = await supabaseClient
                         .from('producto_imagenes')
                         .insert([{
                             producto_id: savedProduct.id,
                             url_imagen: publicUrl,
-                            alt_text: `${nombre} - Vista ${i + 1}`,
+                            alt_text: colorTag ? `${nombre} - ${colorTag}` : `${nombre} - Vista ${i + 1}`,
                             es_principal: Boolean(imgItem.isPrincipal),
                             orden: globalIndex >= 0 ? globalIndex + 1 : i + 1
                         }]);
@@ -1291,21 +1428,69 @@
                 }
             }
 
-            // Si se editó la foto principal u orden de imágenes existentes
+            // Si se editó la foto principal, alt_text u orden de imágenes existentes
             if (isEditingMode) {
                 for (let idx = 0; idx < stagedImages.length; idx++) {
                     const item = stagedImages[idx];
                     if (item.isExisting && item.id) {
+                        const colorTag = (item.colorName || '').trim();
                         const { error: updErr } = await supabaseClient
                             .from('producto_imagenes')
                             .update({
                                 es_principal: Boolean(item.isPrincipal),
-                                orden: idx + 1
+                                orden: idx + 1,
+                                alt_text: colorTag ? `${nombre} - ${colorTag}` : (item.altText || `${nombre} - Vista ${idx + 1}`)
                             })
                             .eq('id', item.id);
                         if (updErr) console.warn('[LOYLIZ Admin] Error actualizando orden de imagen:', updErr);
                     }
                 }
+            }
+
+            // Construir variantes_color vinculando cada tono con sus URLs finales ya guardadas en Storage
+            const variantsMap = new Map();
+            stagedImages.forEach(item => {
+                const cName = (item.colorName || '').trim();
+                const finalUrl = item.isExisting ? item.url : item.uploadedUrl;
+                if (!cName || !finalUrl) return;
+
+                const mapKey = cName.toLowerCase();
+                if (!variantsMap.has(mapKey)) {
+                    variantsMap.set(mapKey, {
+                        nombre: cName,
+                        hex: item.colorHex || '#152942',
+                        imageUrl: finalUrl,
+                        imageUrls: [finalUrl]
+                    });
+                } else {
+                    const existingVar = variantsMap.get(mapKey);
+                    if (!existingVar.imageUrls.includes(finalUrl)) {
+                        existingVar.imageUrls.push(finalUrl);
+                    }
+                    if (item.isPrincipal) {
+                        existingVar.imageUrl = finalUrl;
+                    }
+                }
+            });
+
+            const colorVariantsList = Array.from(variantsMap.values());
+            const autoColorsText = colorVariantsList.length > 0
+                ? colorVariantsList.map(v => v.nombre).join(', ')
+                : '';
+
+            const finalSpecs = {
+                ...especificaciones,
+                colores: (prodColoresInput.value.trim() || autoColorsText || 'A convenir'),
+                variantes_color: colorVariantsList
+            };
+
+            const { error: variantSyncErr } = await supabaseClient
+                .from('productos')
+                .update({ especificaciones: finalSpecs })
+                .eq('id', savedProduct.id);
+
+            if (variantSyncErr) {
+                console.warn('[LOYLIZ Admin] Advertencia guardando variantes de color:', variantSyncErr);
             }
 
             // Limpiar caché pública de sessionStorage para reflejar cambios inmediatos

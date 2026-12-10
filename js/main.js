@@ -7,13 +7,19 @@
  * Ficha Técnica en Modal Cinemático y Efecto 3D Tilt táctil preservado.
  */
 
-// Estado global en memoria para el catálogo
+// Estado global en memoria para el catálogo y modal
 let allProducts = [];
 let allCategories = [];
 let activeFilter = 'all';
+let currentModalMeta = { nombre: '', referencia: '' };
+let selectedModalSize = null;
+let selectedModalColor = null;
+let modalHasRealPhotos = false;
+const cardSelectedColorMap = new Map();
 
 // Elementos del DOM
 const catalogGrid = document.getElementById('catalog-grid');
+const catalogCountBadge = document.getElementById('catalog-count');
 const filterContainer = document.getElementById('filter-container');
 const productModal = document.getElementById('product-modal');
 const modalContent = document.getElementById('modal-content');
@@ -111,6 +117,12 @@ function renderCatalog(items) {
     if (!catalogGrid) return;
     catalogGrid.innerHTML = '';
 
+    // Actualizar contador elegante de modelos visibles
+    if (catalogCountBadge) {
+        const total = Array.isArray(items) ? items.length : 0;
+        catalogCountBadge.textContent = total === 1 ? '1 modelo disponible' : `${total} modelos disponibles`;
+    }
+
     if (!items || items.length === 0) {
         catalogGrid.innerHTML = `
             <div class="col-span-full py-16 text-center text-gray-500 bg-white rounded-3xl border border-dashed border-[#FAECDA] p-8 shadow-sm">
@@ -140,11 +152,30 @@ function renderCatalog(items) {
         card.style.animationDelay = `${(index % 8) * 0.05}s`;
 
         const hasGallery = Array.isArray(item.images) && item.images.length > 1;
+        const colorVariants = Array.isArray(item.colorVariants) ? item.colorVariants : [];
+        const hasColorVariants = colorVariants.length > 0;
         const mainImg = item.image || fallbackPlaceholder;
         const secondImg = hasGallery ? item.images[1] : mainImg;
 
         // Escape seguro para ID en atributos y llamadas de función
         const safeId = String(item.id).replace(/'/g, "\\'");
+        const escapeHtmlAttr = (str) => String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+        const cardSwatchesHtml = hasColorVariants ? `
+            <div class="mt-2.5 flex items-center justify-between gap-2" data-card-swatches="${escapeHtmlAttr(item.id)}">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    ${colorVariants.map((variant, vIdx) => `
+                        <button type="button"
+                                class="card-color-swatch ${vIdx === 0 ? 'is-selected' : ''}"
+                                data-variant-index="${vIdx}"
+                                title="${escapeHtmlAttr(variant.nombre)}"
+                                aria-label="Ver en color ${escapeHtmlAttr(variant.nombre)}"
+                                style="background-color: ${escapeHtmlAttr(variant.hex)};"></button>
+                    `).join('')}
+                </div>
+                <span class="card-active-color-name text-[10px] font-semibold text-gray-500 truncate max-w-[110px]">${escapeHtmlAttr(colorVariants[0].nombre)}</span>
+            </div>
+        ` : '';
 
         card.innerHTML = `
             <div>
@@ -152,14 +183,17 @@ function renderCatalog(items) {
                 <div class="img-zoom-container relative h-64 overflow-hidden bg-gray-100 cursor-pointer" onclick="openProductModal('${safeId}')">
                     <img src="${mainImg}" alt="${item.title}" 
                          onerror="this.onerror=null; this.src='${fallbackPlaceholder}';" 
-                         class="w-full h-full object-cover transition-opacity duration-500 ${hasGallery ? 'group-hover:opacity-0' : ''}">
+                         class="card-primary-img w-full h-full object-cover object-top transition-opacity duration-500 ${hasGallery && !hasColorVariants ? 'group-hover:opacity-0' : ''}">
                     
-                    ${hasGallery ? `
+                    ${hasGallery && !hasColorVariants ? `
                         <img src="${secondImg}" alt="${item.title} vista alternativa" 
                              onerror="this.onerror=null; this.src='${fallbackPlaceholder}';" 
-                             class="w-full h-full object-cover absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                             class="w-full h-full object-cover object-top absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                    ` : ''}
+
+                    ${hasGallery ? `
                         <span class="absolute top-3 right-3 bg-brand-navy/85 backdrop-blur-sm text-brand-gold text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 z-10 shadow-sm border border-brand-gold/30">
-                            <i data-lucide="camera" class="w-3 h-3 text-brand-gold"></i> ${item.images.length} vistas
+                            <i data-lucide="camera" class="w-3 h-3 text-brand-gold"></i> ${hasColorVariants ? `${colorVariants.length} colores` : `${item.images.length} vistas`}
                         </span>
                     ` : ''}
 
@@ -181,14 +215,16 @@ function renderCatalog(items) {
 
                 <!-- Bloque Informativo -->
                 <div class="p-5">
-                    <div class="flex items-center justify-between text-xs text-gray-400 font-mono mb-1">
-                        <span>REF: ${item.code}</span>
-                        <span class="text-gray-500 font-sans font-medium text-[11px]">${item.gender}</span>
+                    <div class="flex items-center justify-between gap-2 text-xs text-gray-400 font-mono mb-1">
+                        <span class="whitespace-nowrap shrink-0">REF: ${item.code}</span>
+                        <span class="text-gray-500 font-sans font-medium text-[11px] truncate text-right">${item.gender}</span>
                     </div>
 
                     <h3 class="font-display font-bold text-base text-brand-navy group-hover:text-brand-navyDark transition-colors line-clamp-1 cursor-pointer" onclick="openProductModal('${safeId}')">
                         ${item.title}
                     </h3>
+
+                    ${cardSwatchesHtml}
 
                     <p class="text-xs text-gray-500 mt-2 line-clamp-2 leading-relaxed">
                         ${item.desc}
@@ -210,6 +246,37 @@ function renderCatalog(items) {
                 </button>
             </div>
         `;
+
+        // Conectar swatches interactivos en la tarjeta (cambio inmediato de imagen por color)
+        if (hasColorVariants) {
+            const primaryImgEl = card.querySelector('.card-primary-img');
+            const activeColorNameEl = card.querySelector('.card-active-color-name');
+            const swatchBtns = card.querySelectorAll('.card-color-swatch');
+
+            swatchBtns.forEach(sBtn => {
+                sBtn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    const vIdx = parseInt(sBtn.dataset.variantIndex, 10);
+                    const variant = colorVariants[vIdx];
+                    if (!variant) return;
+
+                    cardSelectedColorMap.set(String(item.id), variant.nombre);
+
+                    swatchBtns.forEach(b => b.classList.toggle('is-selected', b === sBtn));
+                    if (activeColorNameEl) activeColorNameEl.textContent = variant.nombre;
+
+                    if (primaryImgEl && variant.imageUrl) {
+                        primaryImgEl.style.opacity = '0.25';
+                        setTimeout(() => {
+                            primaryImgEl.src = variant.imageUrl;
+                            primaryImgEl.alt = `${item.title} - ${variant.nombre}`;
+                            primaryImgEl.style.opacity = '1';
+                        }, 130);
+                    }
+                });
+            });
+        }
+
         catalogGrid.appendChild(card);
     });
 
@@ -254,21 +321,95 @@ function filterCatalog(category) {
 }
 
 /**
+ * Actualiza el enlace y etiqueta de WhatsApp del modal según color y talla seleccionados
+ */
+function updateModalWhatsappLink() {
+    const { nombre, referencia } = currentModalMeta;
+    const whatsappLink = document.getElementById('modal-whatsapp-link');
+    const whatsappLabel = document.getElementById('modal-whatsapp-label');
+    const selectedSizeBadge = document.getElementById('modal-selected-size-badge');
+    const selectedColorBadge = document.getElementById('modal-selected-color-badge');
+    const selectedColorDot = document.getElementById('modal-selected-color-dot');
+    const selectedColorName = document.getElementById('modal-selected-color-name');
+
+    const colorFragment = selectedModalColor ? `, color *${selectedModalColor.nombre}*` : '';
+    const sizeFragment = selectedModalSize ? ` en talla *${selectedModalSize}*` : '';
+    const msg = encodeURIComponent(
+        `¡Hola LOYLIZ! Me interesa recibir asesoría y cotización sobre el modelo *${nombre}* (REF: *${referencia}*)${colorFragment}${sizeFragment}.`
+    );
+
+    if (whatsappLink) {
+        whatsappLink.href = `https://wa.me/584163329389?text=${msg}`;
+    }
+
+    if (whatsappLabel) {
+        if (selectedModalColor && selectedModalSize) {
+            whatsappLabel.textContent = `Cotizar ${selectedModalColor.nombre} · Talla ${selectedModalSize}`;
+        } else if (selectedModalColor) {
+            whatsappLabel.textContent = `Cotizar Color ${selectedModalColor.nombre} por WhatsApp`;
+        } else if (selectedModalSize) {
+            whatsappLabel.textContent = `Cotizar Talla ${selectedModalSize} por WhatsApp`;
+        } else {
+            whatsappLabel.textContent = 'Solicitar Cotización por WhatsApp';
+        }
+    }
+
+    if (selectedSizeBadge) {
+        if (selectedModalSize) {
+            selectedSizeBadge.textContent = `Talla elegida: ${selectedModalSize}`;
+            selectedSizeBadge.classList.remove('hidden');
+        } else {
+            selectedSizeBadge.classList.add('hidden');
+        }
+    }
+
+    if (selectedColorBadge) {
+        if (selectedModalColor) {
+            if (selectedColorDot) selectedColorDot.style.backgroundColor = selectedModalColor.hex || '#152942';
+            if (selectedColorName) selectedColorName.textContent = selectedModalColor.nombre;
+            selectedColorBadge.classList.remove('hidden');
+        } else {
+            selectedColorBadge.classList.add('hidden');
+        }
+    }
+}
+
+/**
+ * Restablece el estado visual de la lupa textil del modal
+ */
+function resetModalZoom() {
+    const imgContainer = document.getElementById('modal-image-container');
+    const modalImage = document.getElementById('modal-image');
+    if (imgContainer) {
+        imgContainer.classList.remove('is-zooming');
+    }
+    if (modalImage) {
+        modalImage.style.transformOrigin = '50% 50%';
+    }
+}
+
+/**
  * Lógica del Modal Cinemático de Inspección Técnica
  * Poblado dinámico con campos live de Supabase (referencia, nombre, descripción,
- * tela, tallas como píldoras, especificaciones JSONB, galería multi-imagen y deep-link WhatsApp)
+ * tela, selector interactivo de tallas, lupa textil, especificaciones JSONB,
+ * galería multi-imagen y deep-link WhatsApp)
  */
 function openProductModal(id) {
     const item = allProducts.find(p => String(p.id) === String(id));
     if (!item) return;
 
-    // Tarea 4: Reinicio de posición de scroll al abrir
+    // Reinicio de posición de scroll y estados interactivos al abrir
     if (modalContent) modalContent.scrollTop = 0;
     const modalBodyScroll = document.getElementById('modal-body-scroll');
     if (modalBodyScroll) modalBodyScroll.scrollTop = 0;
+    selectedModalSize = null;
+    selectedModalColor = null;
+    resetModalZoom();
 
     const fallbackPlaceholder = window.CatalogService ? window.CatalogService.FALLBACK_PLACEHOLDER_IMAGE : '';
     const modalImage = document.getElementById('modal-image');
+    const imgContainer = document.getElementById('modal-image-container');
+    const zoomHint = document.getElementById('modal-zoom-hint');
 
     // Poblado de datos principales
     const nombre = item.nombre || item.title || 'Prenda LOYLIZ Confección Premium';
@@ -278,6 +419,8 @@ function openProductModal(id) {
     const tela = item.tela || item.fabric || 'Confección Nacional Premium con Doble Pespunte';
     const colores = item.colores || item.colors || 'Variedad de tonos y combinaciones a elegir';
     const uso = item.uso || item.use || 'Uso profesional, dotaciones y estilo casual diario.';
+
+    currentModalMeta = { nombre, referencia };
 
     document.getElementById('modal-rubro').innerText = rubro;
     document.getElementById('modal-code').innerText = `CÓDIGO DE REFERENCIA: ${referencia}`;
@@ -291,7 +434,7 @@ function openProductModal(id) {
     const useEl = document.getElementById('modal-use');
     if (useEl) useEl.innerText = uso;
 
-    // Tarea 1: Renderizado dinámico de Tallas como Píldoras Limpias
+    // Selector Interactivo de Tallas (chips seleccionables conectados a WhatsApp)
     const sizesContainer = document.getElementById('modal-sizes-pills');
     if (sizesContainer) {
         sizesContainer.innerHTML = '';
@@ -308,78 +451,214 @@ function openProductModal(id) {
         if (sizesList.length === 0) sizesList = ['A convenir'];
 
         sizesList.forEach(size => {
-            const pill = document.createElement('span');
-            pill.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-[#FAECDA]/90 text-brand-navy border border-[#D48C95]/40 shadow-xs hover:border-[#D48C95] transition select-none tracking-wide';
-            pill.textContent = size;
-            sizesContainer.appendChild(pill);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'size-pill';
+            btn.setAttribute('aria-pressed', 'false');
+            btn.textContent = size;
+
+            btn.addEventListener('click', () => {
+                const isAlreadySelected = selectedModalSize === size;
+                selectedModalSize = isAlreadySelected ? null : size;
+
+                sizesContainer.querySelectorAll('.size-pill').forEach(pill => {
+                    const active = pill === btn && !isAlreadySelected;
+                    pill.classList.toggle('is-selected', active);
+                    pill.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+
+                updateModalWhatsappLink();
+            });
+
+            sizesContainer.appendChild(btn);
         });
     }
 
-    // Tarea 1: Renderizado dinámico de pares clave-valor de especificaciones (JSONB de Supabase)
+    // Renderizado dinámico de pares clave-valor de especificaciones (JSONB de Supabase)
+    // Filtra claves ya mostradas arriba (colores, uso_recomendado, variantes_color) y formatea etiquetas legibles
     const specsContainer = document.getElementById('modal-specs-container');
     if (specsContainer) {
         specsContainer.innerHTML = '';
         const specs = item.especificaciones;
-        if (specs && typeof specs === 'object' && Object.keys(specs).length > 0) {
-            specsContainer.classList.remove('hidden');
-            Object.entries(specs).forEach(([k, v]) => {
-                if (v === null || v === undefined || v === '') return;
-                const row = document.createElement('div');
-                row.className = 'flex justify-between items-start gap-4 py-1.5 border-b border-gray-100/70 last:border-b-0 text-xs';
-                row.innerHTML = `
-                    <span class="text-gray-400 font-medium shrink-0">${k}:</span>
-                    <span class="font-semibold text-brand-navy text-right max-w-[65%]">${v}</span>
-                `;
-                specsContainer.appendChild(row);
+        const hiddenKeys = new Set(['colores', 'uso_recomendado', 'uso', 'variantes_color']);
+        const labelMap = {
+            genero: 'Género / Corte',
+            corte: 'Corte',
+            costura: 'Costura',
+            gramaje: 'Gramaje'
+        };
+
+        if (specs && typeof specs === 'object') {
+            const visibleEntries = Object.entries(specs).filter(([k, v]) => {
+                if (v === null || v === undefined || String(v).trim() === '') return false;
+                return !hiddenKeys.has(String(k).trim().toLowerCase());
             });
+
+            if (visibleEntries.length > 0) {
+                specsContainer.classList.remove('hidden');
+                visibleEntries.forEach(([k, v]) => {
+                    const normalizedKey = String(k).trim().toLowerCase();
+                    const prettyLabel = labelMap[normalizedKey]
+                        || (k.replace(/_/g, ' ').replace(/^\w/, c => c.toUpperCase()));
+                    const row = document.createElement('div');
+                    row.className = 'flex justify-between items-start gap-4 py-1.5 border-b border-gray-100/70 last:border-b-0 text-xs';
+                    row.innerHTML = `
+                        <span class="text-gray-400 font-medium shrink-0">${prettyLabel}:</span>
+                        <span class="font-semibold text-brand-navy text-right max-w-[65%]">${v}</span>
+                    `;
+                    specsContainer.appendChild(row);
+                });
+            } else {
+                specsContainer.classList.add('hidden');
+            }
         } else {
             specsContainer.classList.add('hidden');
         }
     }
 
-    // Tarea 2: Switcher de Galería Multi-imagen & Estado Placeholder si no hay fotos
+    // Switcher de Galería Multi-imagen, Selector de Color, Lupa Textil & Estado Placeholder
     const allImgs = (Array.isArray(item.images) && item.images.length > 0) ? item.images : [item.image || fallbackPlaceholder];
     const hasRealPhotos = Boolean(item.hasRealImages && allImgs.length > 0 && !allImgs[0].startsWith('data:image/svg'));
+    const colorVariants = Array.isArray(item.colorVariants) ? item.colorVariants : [];
+    modalHasRealPhotos = hasRealPhotos;
 
     const emptyBadge = document.getElementById('modal-empty-photos-badge');
     if (emptyBadge) {
         emptyBadge.classList.toggle('hidden', hasRealPhotos);
     }
+    if (imgContainer) {
+        imgContainer.classList.toggle('zoom-enabled', hasRealPhotos);
+    }
+    if (zoomHint) {
+        zoomHint.classList.toggle('hidden', !hasRealPhotos);
+    }
+
+    // Determinar imagen inicial (respetando el color elegido previamente en la tarjeta, si existe)
+    const preselectedColorName = cardSelectedColorMap.get(String(item.id));
+    let initialVariant = null;
+    if (colorVariants.length > 0) {
+        if (preselectedColorName) {
+            initialVariant = colorVariants.find(v => v.nombre === preselectedColorName) || colorVariants[0];
+        } else {
+            initialVariant = colorVariants.find(v => v.imageUrl === allImgs[0]) || colorVariants[0];
+        }
+        selectedModalColor = initialVariant;
+    }
+
+    const initialImgUrl = (initialVariant && initialVariant.imageUrl) ? initialVariant.imageUrl : (allImgs[0] || fallbackPlaceholder);
 
     modalImage.onerror = function () {
         this.onerror = null;
         this.src = fallbackPlaceholder;
+        modalHasRealPhotos = false;
+        resetModalZoom();
+        if (imgContainer) imgContainer.classList.remove('zoom-enabled');
+        if (zoomHint) zoomHint.classList.add('hidden');
         if (emptyBadge) emptyBadge.classList.remove('hidden');
     };
-    modalImage.src = allImgs[0] || fallbackPlaceholder;
-    modalImage.alt = nombre;
+    modalImage.src = initialImgUrl;
+    modalImage.alt = initialVariant ? `${nombre} - ${initialVariant.nombre}` : nombre;
     modalImage.style.opacity = '1';
 
     const galleryContainer = document.getElementById('modal-gallery-container');
+    const colorsWrap = document.getElementById('modal-colors-selector-wrap');
+    const swatchesContainer = document.getElementById('modal-color-swatches');
+
+    // Función auxiliar para transicionar la foto principal del modal
+    function switchModalImage(targetSrc, targetAlt) {
+        if (!targetSrc) return;
+        resetModalZoom();
+        modalImage.style.opacity = '0.2';
+        setTimeout(() => {
+            modalImage.src = targetSrc;
+            if (targetAlt) modalImage.alt = targetAlt;
+            modalImage.style.opacity = '1';
+        }, 140);
+
+        if (galleryContainer) {
+            galleryContainer.querySelectorAll('button[data-img-src]').forEach(btn => {
+                const active = btn.dataset.imgSrc === targetSrc;
+                btn.className = active
+                    ? 'w-14 h-14 rounded-xl overflow-hidden border-2 border-[#D48C95] ring-2 ring-[#D48C95]/40 shadow-sm opacity-100 transition-all shrink-0 cursor-pointer'
+                    : 'w-14 h-14 rounded-xl overflow-hidden border-2 border-gray-200 hover:border-brand-navy opacity-70 hover:opacity-100 transition-all shrink-0 cursor-pointer';
+            });
+        }
+    }
+
+    // Renderizar selector interactivo de colores (Swatches)
+    if (colorsWrap && swatchesContainer) {
+        swatchesContainer.innerHTML = '';
+        if (colorVariants.length > 0) {
+            colorsWrap.classList.remove('hidden');
+            colorVariants.forEach(variant => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const isSelected = selectedModalColor && selectedModalColor.nombre === variant.nombre;
+                btn.className = `color-swatch ${isSelected ? 'is-selected' : ''}`;
+                btn.style.backgroundColor = variant.hex || '#152942';
+                btn.title = variant.nombre;
+                btn.setAttribute('role', 'radio');
+                btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+                btn.setAttribute('aria-label', `Color ${variant.nombre}`);
+                btn.dataset.colorName = variant.nombre;
+
+                btn.addEventListener('click', () => {
+                    selectedModalColor = variant;
+                    cardSelectedColorMap.set(String(item.id), variant.nombre);
+
+                    swatchesContainer.querySelectorAll('.color-swatch').forEach(sw => {
+                        const active = sw === btn;
+                        sw.classList.toggle('is-selected', active);
+                        sw.setAttribute('aria-checked', active ? 'true' : 'false');
+                    });
+
+                    switchModalImage(variant.imageUrl, `${nombre} - ${variant.nombre}`);
+                    updateModalWhatsappLink();
+                });
+
+                swatchesContainer.appendChild(btn);
+            });
+        } else {
+            colorsWrap.classList.add('hidden');
+        }
+    }
+
+    // Renderizar tira de miniaturas (sincronizada con los colores si existen)
     if (galleryContainer) {
         galleryContainer.innerHTML = '';
 
         if (hasRealPhotos && allImgs.length > 1) {
             galleryContainer.classList.remove('hidden');
             allImgs.forEach((imgSrc, idx) => {
+                const isActiveThumb = imgSrc === initialImgUrl;
                 const thumb = document.createElement('button');
                 thumb.type = 'button';
+                thumb.dataset.imgSrc = imgSrc;
                 thumb.setAttribute('role', 'tab');
                 thumb.setAttribute('aria-label', `Ver vista ${idx + 1} de ${nombre}`);
-                thumb.className = `w-14 h-14 rounded-xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer ${idx === 0 ? 'border-[#D48C95] ring-2 ring-[#D48C95]/40 shadow-sm opacity-100' : 'border-gray-200 hover:border-brand-navy opacity-70 hover:opacity-100'}`;
-                thumb.innerHTML = `<img src="${imgSrc}" alt="${nombre} vista ${idx + 1}" onerror="this.onerror=null; this.src='${fallbackPlaceholder}';" class="w-full h-full object-cover">`;
+                thumb.className = isActiveThumb
+                    ? 'w-14 h-14 rounded-xl overflow-hidden border-2 border-[#D48C95] ring-2 ring-[#D48C95]/40 shadow-sm opacity-100 transition-all shrink-0 cursor-pointer'
+                    : 'w-14 h-14 rounded-xl overflow-hidden border-2 border-gray-200 hover:border-brand-navy opacity-70 hover:opacity-100 transition-all shrink-0 cursor-pointer';
+                thumb.innerHTML = `<img src="${imgSrc}" alt="${nombre} vista ${idx + 1}" onerror="this.onerror=null; this.src='${fallbackPlaceholder}';" class="w-full h-full object-cover object-top">`;
 
                 thumb.addEventListener('click', () => {
-                    modalImage.style.opacity = '0.2';
-                    setTimeout(() => {
-                        modalImage.src = imgSrc;
-                        modalImage.style.opacity = '1';
-                    }, 140);
+                    switchModalImage(imgSrc, `${nombre} vista ${idx + 1}`);
 
-                    galleryContainer.querySelectorAll('button').forEach(btn => {
-                        btn.className = 'w-14 h-14 rounded-xl overflow-hidden border-2 border-gray-200 hover:border-brand-navy opacity-70 hover:opacity-100 transition-all shrink-0 cursor-pointer';
-                    });
-                    thumb.className = 'w-14 h-14 rounded-xl overflow-hidden border-2 border-[#D48C95] ring-2 ring-[#D48C95]/40 shadow-sm opacity-100 transition-all shrink-0 cursor-pointer';
+                    // Si esta miniatura corresponde a una variante de color, sincronizar el swatch activo
+                    if (colorVariants.length > 0 && swatchesContainer) {
+                        const matchingVar = colorVariants.find(v =>
+                            v.imageUrl === imgSrc || (Array.isArray(v.imageUrls) && v.imageUrls.includes(imgSrc))
+                        );
+                        if (matchingVar) {
+                            selectedModalColor = matchingVar;
+                            swatchesContainer.querySelectorAll('.color-swatch').forEach(sw => {
+                                const active = sw.dataset.colorName === matchingVar.nombre;
+                                sw.classList.toggle('is-selected', active);
+                                sw.setAttribute('aria-checked', active ? 'true' : 'false');
+                            });
+                            updateModalWhatsappLink();
+                        }
+                    }
                 });
 
                 galleryContainer.appendChild(thumb);
@@ -389,15 +668,10 @@ function openProductModal(id) {
         }
     }
 
-    // Tarea 3: Deep-Link Dinámico de Cotización hacia WhatsApp oficial
-    // Formato exacto requerido: "¡Hola LOYLIZ! Me interesa recibir asesoría y cotización sobre el modelo *[nombre]* (REF: *[referencia]*)."
-    const msg = encodeURIComponent(`¡Hola LOYLIZ! Me interesa recibir asesoría y cotización sobre el modelo *${nombre}* (REF: *${referencia}*).`);
-    const whatsappLink = document.getElementById('modal-whatsapp-link');
-    if (whatsappLink) {
-        whatsappLink.href = `https://wa.me/584163329389?text=${msg}`;
-    }
+    // Deep-Link Dinámico de Cotización hacia WhatsApp oficial
+    updateModalWhatsappLink();
 
-    // Tarea 4: Apertura y accesibilidad del Modal
+    // Apertura y accesibilidad del Modal
     if (productModal && modalContent) {
         productModal.classList.remove('opacity-0', 'pointer-events-none');
         modalContent.classList.remove('scale-95');
@@ -414,6 +688,7 @@ function openProductModal(id) {
 
 function closeModal() {
     if (!productModal || !modalContent) return;
+    resetModalZoom();
     productModal.classList.add('opacity-0', 'pointer-events-none');
     modalContent.classList.remove('scale-100');
     modalContent.classList.add('scale-95');
@@ -436,15 +711,30 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeModal();
 });
 
-// Menú móvil
+// Menú móvil con animación suave y alternancia de ícono
+function setMobileMenuState(open) {
+    if (!mobileMenu || !mobileMenuBtn) return;
+    mobileMenu.classList.toggle('is-open', open);
+    mobileMenu.setAttribute('aria-hidden', open ? 'false' : 'true');
+    mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    mobileMenuBtn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+
+    const icon = document.getElementById('menu-icon');
+    if (icon) {
+        icon.setAttribute('data-lucide', open ? 'x' : 'menu');
+        if (window.lucide) lucide.createIcons();
+    }
+}
+
 if (mobileMenuBtn && mobileMenu) {
     mobileMenuBtn.addEventListener('click', () => {
-        mobileMenu.classList.toggle('hidden');
+        const willOpen = !mobileMenu.classList.contains('is-open');
+        setMobileMenuState(willOpen);
     });
 
     document.querySelectorAll('.mobile-link').forEach(link => {
         link.addEventListener('click', () => {
-            mobileMenu.classList.add('hidden');
+            setMobileMenuState(false);
         });
     });
 }
@@ -467,12 +757,12 @@ function handleFormSubmit(e) {
 // ============================================================================
 
 /**
- * 1. Efecto 3D Tilt táctil para tarjetas del catálogo
- * Optimizado para tarjetas inyectadas dinámicamente sin duplicar escuchadores
+ * 1. Efecto 3D Tilt arquitectónico + Spotlight especular para tarjetas del catálogo
  */
 function initCardTilt() {
-    // Solo aplicar en dispositivos con puntero fino (mouse) para evitar lag en pantallas táctiles
+    // Solo aplicar en dispositivos con puntero fino y sin preferencia de movimiento reducido
     if (window.matchMedia('(pointer: coarse)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const cards = document.querySelectorAll('.tilt-card:not([data-tilt-ready="true"])');
     cards.forEach(card => {
@@ -486,27 +776,167 @@ function initCardTilt() {
             const centerX = bounds.width / 2;
             const centerY = bounds.height / 2;
 
-            // Inclinación máxima de 5 grados para elegancia sutil
-            const maxTilt = 5;
+            // Posición del brillo especular cálido (Spotlight)
+            card.style.setProperty('--mouse-x', `${mouseX.toFixed(1)}px`);
+            card.style.setProperty('--mouse-y', `${mouseY.toFixed(1)}px`);
+
+            // Inclinación máxima sutil de 3.2 grados para elegancia arquitectónica
+            const maxTilt = 3.2;
             const tiltX = ((mouseY - centerY) / centerY) * -maxTilt;
             const tiltY = ((mouseX - centerX) / centerX) * maxTilt;
 
-            card.style.transform = `perspective(1000px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateY(-6px) scale3d(1.015, 1.015, 1.015)`;
+            card.style.transform = `perspective(1000px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateY(-6px) scale3d(1.01, 1.01, 1.01)`;
         }
 
         card.addEventListener('mouseenter', () => {
             bounds = card.getBoundingClientRect();
-            card.style.transition = 'transform 0.15s ease-out, box-shadow 0.25s ease';
+            card.style.transition = 'transform 0.16s ease-out, box-shadow 0.3s ease';
         });
 
         card.addEventListener('mousemove', handleMouseMove);
 
         card.addEventListener('mouseleave', () => {
             bounds = null;
-            card.style.transition = 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s ease';
+            card.style.transition = 'transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s ease';
             card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0) scale3d(1, 1, 1)';
         });
     });
+}
+
+/**
+ * 1B. Lupa / Zoom Textil interactivo dentro del Modal de Ficha Técnica
+ */
+function initModalTextileZoom() {
+    const imgContainer = document.getElementById('modal-image-container');
+    const modalImage = document.getElementById('modal-image');
+    if (!imgContainer || !modalImage) return;
+
+    const isCoarsePointer = () => window.matchMedia('(pointer: coarse)').matches;
+
+    function updateOrigin(clientX, clientY) {
+        const rect = imgContainer.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const pctX = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+        const pctY = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+        modalImage.style.transformOrigin = `${pctX.toFixed(1)}% ${pctY.toFixed(1)}%`;
+    }
+
+    imgContainer.addEventListener('mousemove', (e) => {
+        if (!modalHasRealPhotos || isCoarsePointer()) return;
+        updateOrigin(e.clientX, e.clientY);
+        imgContainer.classList.add('is-zooming');
+    });
+
+    imgContainer.addEventListener('mouseleave', () => {
+        resetModalZoom();
+    });
+
+    imgContainer.addEventListener('click', (e) => {
+        if (!modalHasRealPhotos) return;
+        if (imgContainer.classList.contains('is-zooming')) {
+            resetModalZoom();
+        } else {
+            updateOrigin(e.clientX, e.clientY);
+            imgContainer.classList.add('is-zooming');
+        }
+    });
+}
+
+/**
+ * 1C. Header Inteligente, Barra de Progreso Editorial, Scroll Spy & Botón Volver Arriba
+ */
+function initScrollEnhancements() {
+    const header = document.getElementById('main-header');
+    const progressBar = document.getElementById('scroll-progress-bar');
+    const backToTopBtn = document.getElementById('back-to-top');
+    const backToTopRing = document.getElementById('back-to-top-ring');
+    const navLinks = Array.from(document.querySelectorAll('#desktop-nav .nav-link[data-section]'));
+    const mobileLinks = Array.from(document.querySelectorAll('#mobile-menu .mobile-link[data-section]'));
+
+    const sectionIds = ['inicio', 'rubros', 'catalogo', 'calidad', 'contacto'];
+    const sections = sectionIds
+        .map(id => document.getElementById(id))
+        .filter(Boolean);
+
+    const ringCircumference = 2 * Math.PI * 21; // r=21 => 131.95
+    let ticking = false;
+
+    function updateOnScroll() {
+        const scrollY = window.scrollY || window.pageYOffset || 0;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = docHeight > 0 ? Math.max(0, Math.min(1, scrollY / docHeight)) : 0;
+
+        // 1. Compactación elegante del header
+        if (header) {
+            header.classList.toggle('header-scrolled', scrollY > 36);
+        }
+
+        // 2. Barra de progreso superior
+        if (progressBar) {
+            progressBar.style.width = `${(progress * 100).toFixed(2)}%`;
+        }
+
+        // 3. Botón flotante Volver Arriba + anillo de progreso SVG
+        if (backToTopBtn) {
+            backToTopBtn.classList.toggle('is-visible', scrollY > 420);
+        }
+        if (backToTopRing) {
+            const offset = ringCircumference * (1 - progress);
+            backToTopRing.style.strokeDashoffset = offset.toFixed(2);
+        }
+
+        // 4. Scroll Spy: determinar sección activa con margen superior del header
+        const offsetCursor = scrollY + (header ? header.offsetHeight + 110 : 180);
+        let activeId = sectionIds[0];
+
+        for (let i = 0; i < sections.length; i++) {
+            const sec = sections[i];
+            if (offsetCursor >= sec.offsetTop) {
+                activeId = sec.id;
+            }
+        }
+
+        // Si el usuario llegó al fondo de la página, resaltar Contacto
+        if (docHeight > 0 && scrollY >= docHeight - 60) {
+            activeId = 'contacto';
+        }
+
+        navLinks.forEach(link => {
+            const isActive = link.getAttribute('data-section') === activeId;
+            link.classList.toggle('active', isActive);
+            if (isActive) {
+                link.setAttribute('aria-current', 'page');
+            } else {
+                link.removeAttribute('aria-current');
+            }
+        });
+
+        mobileLinks.forEach(link => {
+            const isActive = link.getAttribute('data-section') === activeId;
+            link.classList.toggle('text-brand-navy', isActive);
+            link.classList.toggle('font-bold', isActive);
+        });
+
+        ticking = false;
+    }
+
+    window.addEventListener('scroll', () => {
+        if (!ticking) {
+            window.requestAnimationFrame(updateOnScroll);
+            ticking = true;
+        }
+    }, { passive: true });
+
+    window.addEventListener('resize', updateOnScroll, { passive: true });
+
+    if (backToTopBtn) {
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+
+    // Estado inicial inmediato
+    updateOnScroll();
 }
 
 /**
@@ -654,4 +1084,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initDynamicCatalog();
     initScrollReveal();
     initAnimatedCounters();
+    initModalTextileZoom();
+    initScrollEnhancements();
 });

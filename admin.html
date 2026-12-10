@@ -390,15 +390,17 @@
                         </div>
                     </div>
 
-                    <!-- 11. Gestión Multimedia & Compresión WebP en Cliente (Storage bucket: catalogo-loyliz) -->
+                    <!-- 11. Gestión Multimedia, Variantes de Color & Compresión WebP (Storage bucket: catalogo-loyliz) -->
                     <div class="space-y-4">
-                        <div>
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-brand-navy">
-                                Galería Fotográfica & Compresión WebP
-                            </h4>
-                            <p class="text-[11px] text-gray-500">
-                                Las imágenes se comprimen automáticamente en el navegador a WebP (máx. 1400px, 82% calidad) antes de subir al bucket <code class="font-mono bg-gray-100 px-1 py-0.5 rounded text-brand-navy font-bold">catalogo-loyliz</code>.
-                            </p>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-brand-navy">
+                                    Galería Fotográfica & Variantes de Color
+                                </h4>
+                                <p class="text-[11px] text-gray-500">
+                                    Sube una foto por cada color disponible (se comprimen a WebP máx. 1400px). Luego asigna debajo de cada foto el <strong>tono y nombre del color</strong> para activar el selector interactivo en el catálogo.
+                                </p>
+                            </div>
                         </div>
 
                         <!-- Dropzone de Arrastre & Selección -->
@@ -411,17 +413,22 @@
                                 Arrastra tus fotos aquí o haz clic para explorar
                             </p>
                             <p class="text-[11px] text-gray-400 mt-1">
-                                Admite JPG, PNG y WebP. Puedes subir varias vistas de la prenda simultáneamente.
+                                Admite JPG, PNG y WebP. Sube varias fotos de la prenda (una por cada color o vista).
                             </p>
                         </div>
 
-                        <!-- Galería de Miniaturas Preparadas / Subidas -->
-                        <div id="staged-images-container" class="hidden space-y-2">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block">
-                                Fotos seleccionadas (Haz clic en la estrella para definir la foto principal):
-                            </span>
-                            <div id="staged-images-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                                <!-- Tarjetas de imagen inyectadas dinámicamente -->
+                        <!-- Galería de Miniaturas Preparadas / Subidas con Selector de Color -->
+                        <div id="staged-images-container" class="hidden space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                                    Fotos seleccionadas (Estrella = portada · Opcional: asigna un color a cada foto):
+                                </span>
+                                <span class="text-[10px] font-semibold text-brand-goldHover bg-brand-cream/80 px-2.5 py-1 rounded-full border border-brand-gold/30">
+                                    Tip: Puedes repetir el mismo nombre de color si subes frente y espalda
+                                </span>
+                            </div>
+                            <div id="staged-images-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <!-- Tarjetas de imagen con selector de color inyectadas dinámicamente -->
                             </div>
                         </div>
                     </div>
@@ -529,7 +536,7 @@
     </div>
 
     <!-- Scripts de Configuración & Lógica Administrativa -->
-    <script src="js/supabase-config.js?v=20261119_02"></script>
-    <script src="js/admin.js?v=20261119_02"></script>
+    <script src="js/supabase-config.js?v=20261210_03"></script>
+    <script src="js/admin.js?v=20261210_03"></script>
 </body>
 </html>

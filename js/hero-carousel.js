@@ -24,11 +24,13 @@
     // ========================================================================
     // 1. CONFIGURACIÓN EDITABLE DE DIAPOSITIVAS (HERO_SLIDES)
     // ========================================================================
+    // Nota: Cuando subas fotografías propias del taller (ej. 'img/hero-1.jpg'),
+    // reemplaza el valor de 'image' por la ruta local correspondiente.
     const HERO_SLIDES = [
         {
-            // Diapositiva 1: Sanitaria & Quirúrgica (Conserva la foto actual para garantizar disponibilidad inmediata)
-            image: 'img/hero-1.jpg',
-            fallback: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=900&q=80',
+            // Diapositiva 1: Sanitaria & Quirúrgica
+            image: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=900&q=80',
+            fallback: DEFAULT_HERO_FALLBACK,
             alt: 'LOYLIZ - Línea Sanitaria & Quirúrgica',
             tag: 'LOYLIZ · COLECCIÓN 2026',
             title: 'Línea Sanitaria & Quirúrgica',
@@ -36,8 +38,8 @@
         },
         {
             // Diapositiva 2: Corporativos & Ejecutivos
-            image: 'img/hero-2.jpg',
-            fallback: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80',
+            image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80',
+            fallback: DEFAULT_HERO_FALLBACK,
             alt: 'LOYLIZ - Uniformes Corporativos & Ejecutivos',
             tag: 'LOYLIZ · IDENTIDAD EMPRESARIAL',
             title: 'Uniformes Corporativos & Ejecutivos',
@@ -45,8 +47,8 @@
         },
         {
             // Diapositiva 3: Deportiva & Alto Rendimiento (Jerseys LVBP y prendas atléticas)
-            image: 'img/hero-3.jpg',
-            fallback: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=900&q=80',
+            image: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=900&q=80',
+            fallback: DEFAULT_HERO_FALLBACK,
             alt: 'LOYLIZ - Línea Deportiva & Alto Rendimiento',
             tag: 'LOYLIZ · PASIÓN EN MOVIMIENTO',
             title: 'Línea Deportiva & Alto Rendimiento',
@@ -54,8 +56,8 @@
         },
         {
             // Diapositiva 4: Confección Personalizada & Asesoría de Imagen
-            image: 'img/hero-4.jpg',
-            fallback: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=900&q=80',
+            image: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=900&q=80',
+            fallback: DEFAULT_HERO_FALLBACK,
             alt: 'LOYLIZ - Confección Personalizada & Asesoría de Imagen',
             tag: 'LOYLIZ · ASESORÍA EXCLUSIVA',
             title: 'Confección Personalizada & Asesoría',

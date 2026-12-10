@@ -576,6 +576,45 @@
         const descPrenda = raw.descripcion || raw.desc || raw.detalles || 'Diseño de alta costura con acabados duraderos y materiales nacionales de primera categoría.';
         const telaPrenda = raw.tela || raw.fabric || raw.composicion || 'Confección Nacional Premium con Doble Pespunte';
 
+        // Normalizar variantes de color con fotografía asociada desde especificaciones.variantes_color
+        // Formato esperado: [{ nombre: 'Azul Marino', hex: '#152942', imageUrl: '...', imageUrls: ['...'] }]
+        let colorVariants = [];
+        const rawVariants = Array.isArray(raw.colorVariants)
+            ? raw.colorVariants
+            : (Array.isArray(especificacionesObj.variantes_color) ? especificacionesObj.variantes_color : []);
+
+        if (rawVariants.length > 0) {
+            colorVariants = rawVariants
+                .map((v, vIdx) => {
+                    if (!v || typeof v !== 'object') return null;
+                    const nombreColor = String(v.nombre || v.name || '').trim();
+                    const hexColor = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(String(v.hex || '').trim())
+                        ? String(v.hex).trim()
+                        : '#152942';
+                    const rawUrls = Array.isArray(v.imageUrls) && v.imageUrls.length > 0
+                        ? v.imageUrls
+                        : (v.imageUrl ? [v.imageUrl] : []);
+                    const resolvedUrls = rawUrls
+                        .map(u => resolveImageUrl(u, supabaseUrl))
+                        .filter(Boolean);
+                    const primaryVariantImg = resolvedUrls[0] || mainImage;
+
+                    if (!nombreColor && resolvedUrls.length === 0) return null;
+                    return {
+                        id: v.id || `color-${vIdx}`,
+                        nombre: nombreColor || `Tono ${vIdx + 1}`,
+                        hex: hexColor,
+                        imageUrl: primaryVariantImg,
+                        imageUrls: resolvedUrls.length > 0 ? resolvedUrls : [primaryVariantImg]
+                    };
+                })
+                .filter(Boolean);
+        }
+
+        const colorsLabelFromVariants = colorVariants.length > 0
+            ? colorVariants.map(c => c.nombre).join(', ')
+            : '';
+
         return {
             id: raw.id ?? (index + 1),
             nombre: nombrePrenda,
@@ -592,8 +631,9 @@
             tela: telaPrenda,
             sizes: raw.sizes || raw.tallas || tallasArray.join(' - '),
             tallas: tallasArray,
-            colors: raw.colores || raw.colors || especificacionesObj.colores || 'Variedad de tonos y combinaciones a elegir',
-            colores: raw.colores || raw.colors || especificacionesObj.colores || 'Variedad de tonos y combinaciones a elegir',
+            colors: raw.colores || raw.colors || especificacionesObj.colores || colorsLabelFromVariants || 'Variedad de tonos y combinaciones a elegir',
+            colores: raw.colores || raw.colors || especificacionesObj.colores || colorsLabelFromVariants || 'Variedad de tonos y combinaciones a elegir',
+            colorVariants: colorVariants,
             use: raw.uso || raw.use || raw.uso_recomendado || especificacionesObj.uso_recomendado || especificacionesObj.uso || 'Uso profesional, dotaciones corporativas y estilo casual diario.',
             uso: raw.uso || raw.use || raw.uso_recomendado || especificacionesObj.uso_recomendado || especificacionesObj.uso || 'Uso profesional, dotaciones corporativas y estilo casual diario.',
             especificaciones: especificacionesObj,

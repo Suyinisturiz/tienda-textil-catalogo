@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LOYLIZ | Confección Premium & Asesoría de Imagen</title>
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="img/productos/sweater-snoopy/Logos/florfondoazul.png">
-    <!-- Google Fonts: Montserrat (Títulos) & Open Sans (Cuerpo) -->
+    <link rel="icon" type="image/png" href="img/logos/florfondoazul.png">
+    <!-- Google Fonts: Cormorant Garamond (Editorial), Montserrat (Títulos) & Open Sans (Cuerpo) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600;1,700&family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -28,7 +28,8 @@
                     },
                     fontFamily: {
                         sans: ['"Open Sans"', 'sans-serif'],
-                        display: ['Montserrat', 'sans-serif']
+                        display: ['Montserrat', 'sans-serif'],
+                        editorial: ['"Cormorant Garamond"', 'Georgia', 'serif']
                     }
                 }
             }
@@ -37,7 +38,7 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/styles.css?v=20261210_03">
 </head>
 <body class="bg-white text-gray-800 font-sans antialiased overflow-x-hidden selection:bg-brand-gold selection:text-brand-navy">
 
@@ -60,16 +61,16 @@
     </div>
 
     <!-- Main Navigation Header -->
-    <header id="main-header" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md transition-all duration-300 border-b border-gray-100 shadow-sm">
+    <header id="main-header" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
+            <div class="header-inner flex justify-between items-center">
                 <!-- Logo LOYLIZ -->
-                <a href="#" class="flex items-center gap-2.5 sm:gap-3 group" title="LOYLIZ - Confección & Asesoría de Imagen">
-                    <img src="img/productos/sweater-snoopy/Logos/florfondoazul.png"
+                <a href="#inicio" class="flex items-center gap-2.5 sm:gap-3 group" title="LOYLIZ - Confección & Asesoría de Imagen">
+                    <img src="img/logos/florfondoazul.png"
                         alt="Imagotipo LOYLIZ"
                         class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-contain shadow-sm group-hover:scale-105 transition-transform shrink-0">
                     <div class="flex flex-col items-start justify-center">
-                        <img src="img/productos/sweater-snoopy/Logos/AzulLogo.png"
+                        <img src="img/logos/AzulLogo.png"
                             alt="LOYLIZ"
                             class="h-7 sm:h-7.5 w-auto object-contain">
                         <span
@@ -77,45 +78,48 @@
                     </div>
                 </a>
 
-                <!-- Desktop Menu -->
-                <nav class="hidden md:flex items-center space-x-8 text-sm font-semibold">
-                    <a href="#inicio" class="text-brand-navy font-bold hover:text-brand-navy transition relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-brand-gold">Inicio</a>
-                    <a href="#rubros" class="text-gray-600 hover:text-brand-navy transition hover:-translate-y-0.5">Líneas de Producción</a>
-                    <a href="#catalogo" class="text-gray-600 hover:text-brand-navy transition hover:-translate-y-0.5">Catálogo</a>
-                    <a href="#calidad" class="text-gray-600 hover:text-brand-navy transition hover:-translate-y-0.5">Estándares</a>
-                    <a href="#contacto" class="text-gray-600 hover:text-brand-navy transition hover:-translate-y-0.5">Contacto</a>
+                <!-- Desktop Menu con Scroll Spy -->
+                <nav id="desktop-nav" class="hidden md:flex items-center space-x-8 text-sm font-semibold" aria-label="Navegación principal">
+                    <a href="#inicio" data-section="inicio" class="nav-link active">Inicio</a>
+                    <a href="#rubros" data-section="rubros" class="nav-link">Líneas de Producción</a>
+                    <a href="#catalogo" data-section="catalogo" class="nav-link">Catálogo</a>
+                    <a href="#calidad" data-section="calidad" class="nav-link">Estándares</a>
+                    <a href="#contacto" data-section="contacto" class="nav-link">Contacto</a>
                 </nav>
 
                 <!-- Action Button -->
                 <div class="hidden lg:flex items-center space-x-4">
-                    <a href="#catalogo" class="text-xs uppercase tracking-wider font-bold py-2.5 px-5 rounded-full border border-brand-navy text-brand-navy hover:bg-brand-navy hover:text-white transition-all shadow-sm">
+                    <a href="#catalogo" class="text-xs uppercase tracking-wider font-bold py-2.5 px-5 rounded-full border border-brand-navy/80 text-brand-navy hover:bg-brand-navy hover:text-white transition-all shadow-sm">
                         Ver Catálogo
                     </a>
-                    <a href="https://api.whatsapp.com/send?phone=584163329389&text=%C2%A1Hola%20LOYLIZ!%20Quiero%20recibir%20asesor%C3%ADa%20para%20renovar%20mis%20prendas%2Funiformes." target="_blank" class="text-xs uppercase tracking-wider font-bold py-2.5 px-5 rounded-full bg-brand-navy text-brand-gold hover:bg-brand-navyDark hover:shadow-lg transition-all flex items-center gap-2 border border-brand-gold/40">
+                    <a href="https://api.whatsapp.com/send?phone=584163329389&text=%C2%A1Hola%20LOYLIZ!%20Quiero%20recibir%20asesor%C3%ADa%20para%20renovar%20mis%20prendas%2Funiformes." target="_blank" class="text-xs uppercase tracking-wider font-bold py-2.5 px-5 rounded-full bg-brand-navy text-brand-gold hover:bg-brand-navyDark hover:shadow-lg transition-all flex items-center gap-2 border border-brand-gold/40 group">
                         <span>Asesoría WhatsApp</span>
-                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform"></i>
                     </a>
                 </div>
 
                 <!-- Mobile Menu Button -->
                 <div class="flex items-center md:hidden">
-                    <button id="mobile-menu-btn" class="p-2 rounded-lg text-brand-navy hover:bg-gray-100 transition focus:outline-none" aria-label="Abrir menú">
+                    <button id="mobile-menu-btn" type="button" class="p-2 rounded-lg text-brand-navy hover:bg-brand-cream/60 transition focus:outline-none focus:ring-2 focus:ring-brand-gold/50" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu">
                         <i data-lucide="menu" id="menu-icon" class="w-6 h-6"></i>
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- Mobile Menu Dropdown -->
-        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-gray-200 px-6 py-6 transition-all">
-            <div class="flex flex-col space-y-4 text-base font-semibold text-gray-700">
-                <a href="#inicio" class="mobile-link text-brand-navy font-bold py-1">Inicio</a>
-                <a href="#rubros" class="mobile-link hover:text-brand-navy py-1">Líneas de Producción</a>
-                <a href="#catalogo" class="mobile-link hover:text-brand-navy py-1">Catálogo de Exhibición</a>
-                <a href="#calidad" class="mobile-link hover:text-brand-navy py-1">Estándares & Telas</a>
-                <a href="#contacto" class="mobile-link hover:text-brand-navy py-1">Contacto & Asesoría</a>
-                <div class="pt-4 border-t border-gray-100 flex flex-col gap-2">
-                    <a href="https://api.whatsapp.com/send?phone=584163329389&text=%C2%A1Hola%20LOYLIZ!%20Quiero%20recibir%20asesor%C3%ADa%20para%20renovar%20mis%20prendas%2Funiformes." target="_blank" class="text-center py-3 bg-brand-navy text-brand-gold rounded-xl font-bold text-sm">
+        <!-- Barra de Progreso de Lectura Editorial -->
+        <div id="scroll-progress-bar" aria-hidden="true"></div>
+
+        <!-- Mobile Menu Dropdown Animado -->
+        <div id="mobile-menu" class="md:hidden bg-white/95 backdrop-blur-lg border-b border-brand-gold/20 px-6" aria-hidden="true">
+            <div class="flex flex-col space-y-3 py-6 text-base font-semibold text-gray-700">
+                <a href="#inicio" data-section="inicio" class="mobile-link text-brand-navy font-bold py-1.5 border-b border-gray-100/80">Inicio</a>
+                <a href="#rubros" data-section="rubros" class="mobile-link hover:text-brand-navy py-1.5 border-b border-gray-100/80">Líneas de Producción</a>
+                <a href="#catalogo" data-section="catalogo" class="mobile-link hover:text-brand-navy py-1.5 border-b border-gray-100/80">Catálogo de Exhibición</a>
+                <a href="#calidad" data-section="calidad" class="mobile-link hover:text-brand-navy py-1.5 border-b border-gray-100/80">Estándares & Telas</a>
+                <a href="#contacto" data-section="contacto" class="mobile-link hover:text-brand-navy py-1.5">Contacto & Asesoría</a>
+                <div class="pt-3 border-t border-gray-100 flex flex-col gap-2">
+                    <a href="https://api.whatsapp.com/send?phone=584163329389&text=%C2%A1Hola%20LOYLIZ!%20Quiero%20recibir%20asesor%C3%ADa%20para%20renovar%20mis%20prendas%2Funiformes." target="_blank" class="text-center py-3 bg-brand-navy text-brand-gold rounded-xl font-bold text-sm shadow-sm">
                         Solicitar Asesoría por WhatsApp
                     </a>
                 </div>
@@ -124,7 +128,7 @@
     </header>
 
     <!-- Hero Section (LOYLIZ Re-Branding: Asesoría de Imagen & Confección Premium) -->
-    <section id="inicio" class="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28 bg-gradient-to-b from-white via-brand-cream/40 to-white">
+    <section id="inicio" class="bg-textile-ivory relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28 bg-white">
         <!-- Background accents -->
         <div class="absolute -top-24 -right-24 w-96 h-96 bg-brand-gold/20 rounded-full blur-3xl pointer-events-none"></div>
         <div class="absolute top-1/2 -left-20 w-80 h-80 bg-brand-navy/5 rounded-full blur-3xl pointer-events-none"></div>
@@ -134,14 +138,14 @@
                 <!-- Hero Left Content -->
                 <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
                     <!-- Badge -->
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-navy/5 border border-brand-navy/10 text-brand-navy text-xs font-bold tracking-wide uppercase">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-sm border border-brand-gold/40 text-brand-navy text-xs font-bold tracking-wider uppercase shadow-xs">
                         <span class="w-2 h-2 rounded-full bg-brand-gold"></span>
-                        Nueva Colección & Especialidades
+                        Atelier & Especialidades Textiles
                     </div>
 
-                    <!-- H1 -->
-                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-display font-extrabold text-brand-navy leading-[1.12] tracking-tight">
-                        Tu Estilo Diario, Diseñado con Propósito.
+                    <!-- H1 Editorial -->
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-display font-extrabold text-brand-navy leading-[1.1] tracking-tight">
+                        Tu Estilo Diario, Diseñado con <span class="editorial-accent text-brand-goldHover text-[1.12em] font-semibold">Propósito.</span>
                     </h1>
 
                     <!-- Subtitle -->
@@ -151,20 +155,20 @@
 
                     <!-- Features Bullets / Checks -->
                     <div class="space-y-3 pt-2 text-left max-w-xl mx-auto lg:mx-0">
-                        <div class="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-100 shadow-sm">
-                            <div class="w-6 h-6 rounded-full bg-brand-gold/30 text-brand-navy flex items-center justify-center shrink-0">
+                        <div class="flex items-center gap-3 p-3.5 rounded-xl bg-white/95 backdrop-blur-sm border border-brand-gold/20 shadow-xs hover:border-brand-gold/60 hover:shadow-md transition-all">
+                            <div class="w-6 h-6 rounded-full bg-brand-gold/25 text-brand-navy flex items-center justify-center shrink-0">
                                 <i data-lucide="check" class="w-4 h-4 font-bold text-brand-navy"></i>
                             </div>
                             <span class="text-xs sm:text-sm font-semibold text-gray-800">1. Diseño y Asesoría de Imagen Personalizada</span>
                         </div>
-                        <div class="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-100 shadow-sm">
-                            <div class="w-6 h-6 rounded-full bg-brand-gold/30 text-brand-navy flex items-center justify-center shrink-0">
+                        <div class="flex items-center gap-3 p-3.5 rounded-xl bg-white/95 backdrop-blur-sm border border-brand-gold/20 shadow-xs hover:border-brand-gold/60 hover:shadow-md transition-all">
+                            <div class="w-6 h-6 rounded-full bg-brand-gold/25 text-brand-navy flex items-center justify-center shrink-0">
                                 <i data-lucide="check" class="w-4 h-4 font-bold text-brand-navy"></i>
                             </div>
                             <span class="text-xs sm:text-sm font-semibold text-gray-800">2. Confección Nacional Premium (Doble Pespunte)</span>
                         </div>
-                        <div class="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-100 shadow-sm">
-                            <div class="w-6 h-6 rounded-full bg-brand-gold/30 text-brand-navy flex items-center justify-center shrink-0">
+                        <div class="flex items-center gap-3 p-3.5 rounded-xl bg-white/95 backdrop-blur-sm border border-brand-gold/20 shadow-xs hover:border-brand-gold/60 hover:shadow-md transition-all">
+                            <div class="w-6 h-6 rounded-full bg-brand-gold/25 text-brand-navy flex items-center justify-center shrink-0">
                                 <i data-lucide="check" class="w-4 h-4 font-bold text-brand-navy"></i>
                             </div>
                             <span class="text-xs sm:text-sm font-semibold text-gray-800">3. Textiles Transpirables y de Alta Durabilidad</span>
@@ -203,8 +207,7 @@
                                      aria-label="1 de 4: Línea Sanitaria & Quirúrgica"
                                      aria-hidden="false"
                                      data-index="0">
-                                    <img src="img/hero-1.jpg" 
-                                         onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=900&q=80';"
+                                    <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=900&q=80" 
                                          alt="LOYLIZ - Línea Sanitaria & Quirúrgica" 
                                          loading="eager" 
                                          fetchpriority="high"
@@ -310,13 +313,15 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Section Header -->
             <div class="text-center max-w-2xl mx-auto mb-16 reveal-on-scroll">
-                <span class="text-xs uppercase font-bold tracking-widest text-brand-navy bg-brand-gold/30 px-3.5 py-1 rounded-full">
+                <span class="text-xs uppercase font-bold tracking-widest text-brand-navy bg-brand-gold/25 border border-brand-gold/40 px-4 py-1.5 rounded-full">
                     Especialidades & Confección
                 </span>
-                <h2 class="text-3xl sm:text-4xl font-display font-extrabold text-brand-navy mt-3">
-                    Líneas de Producción LOYLIZ
+                <h2 class="text-3xl sm:text-4xl font-display font-extrabold text-brand-navy mt-4">
+                    Líneas de <span class="editorial-accent text-brand-goldHover text-[1.15em]">Confección</span> LOYLIZ
                 </h2>
-                <div class="w-12 h-1 bg-brand-gold mx-auto mt-3 rounded-full"></div>
+                <div class="editorial-divider" aria-hidden="true">
+                    <span class="text-brand-gold text-xs">✦</span>
+                </div>
                 <p class="text-gray-600 text-sm sm:text-base mt-4">
                     Piezas confeccionadas con propósito, ergonomía y materiales seleccionados para proyectar tu mejor imagen en cada actividad.
                 </p>
@@ -325,7 +330,7 @@
             <!-- Categories Grid (6 Cards) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                 <!-- Card 1: Línea Sanitaria & Quirúrgica -->
-                <div class="reveal-on-scroll stagger-1 group relative rounded-2xl overflow-hidden bg-gray-50 border border-gray-100 hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+                <div class="editorial-line-card reveal-on-scroll stagger-1 group relative rounded-2xl overflow-hidden bg-white border border-gray-100 shadow-sm flex flex-col justify-between">
                     <div>
                         <div class="h-64 overflow-hidden relative">
                             <img src="https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=700&q=80" 
@@ -357,7 +362,7 @@
                 </div>
 
                 <!-- Card 2: Jerseys Deportivos (LVBP) -->
-                <div class="reveal-on-scroll stagger-2 group relative rounded-2xl overflow-hidden bg-gray-50 border border-gray-100 hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+                <div class="editorial-line-card reveal-on-scroll stagger-2 group relative rounded-2xl overflow-hidden bg-white border border-gray-100 shadow-sm flex flex-col justify-between">
                     <div>
                         <div class="h-64 overflow-hidden relative">
                             <img src="https://images.unsplash.com/photo-1577223625816-7546f13df25d?auto=format&fit=crop&w=700&q=80" 
@@ -389,7 +394,7 @@
                 </div>
 
                 <!-- Card 3: Colecciones Temáticas & Casual -->
-                <div class="reveal-on-scroll stagger-3 group relative rounded-2xl overflow-hidden bg-gray-50 border border-gray-100 hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+                <div class="editorial-line-card reveal-on-scroll stagger-3 group relative rounded-2xl overflow-hidden bg-white border border-gray-100 shadow-sm flex flex-col justify-between">
                     <div>
                         <div class="h-64 overflow-hidden relative">
                             <img src="img/productos/sweater-snoopy/snoopy-hoodie-front-model.jpg" 
@@ -421,7 +426,7 @@
                 </div>
 
                 <!-- Card 4: Franelas & Básicos Premium -->
-                <div class="reveal-on-scroll stagger-1 group relative rounded-2xl overflow-hidden bg-gray-50 border border-gray-100 hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+                <div class="editorial-line-card reveal-on-scroll stagger-1 group relative rounded-2xl overflow-hidden bg-white border border-gray-100 shadow-sm flex flex-col justify-between">
                     <div>
                         <div class="h-64 overflow-hidden relative">
                             <img src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=700&q=80" 
@@ -453,7 +458,7 @@
                 </div>
 
                 <!-- Card 5: Uniformes Corporativos -->
-                <div class="reveal-on-scroll stagger-2 group relative rounded-2xl overflow-hidden bg-gray-50 border border-gray-100 hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+                <div class="editorial-line-card reveal-on-scroll stagger-2 group relative rounded-2xl overflow-hidden bg-white border border-gray-100 shadow-sm flex flex-col justify-between">
                     <div>
                         <div class="h-64 overflow-hidden relative">
                             <img src="https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=700&q=80" 
@@ -485,7 +490,7 @@
                 </div>
 
                 <!-- Card 6: Infantil & Juvenil -->
-                <div class="reveal-on-scroll stagger-3 group relative rounded-2xl overflow-hidden bg-gray-50 border border-gray-100 hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+                <div class="editorial-line-card reveal-on-scroll stagger-3 group relative rounded-2xl overflow-hidden bg-white border border-gray-100 shadow-sm flex flex-col justify-between">
                     <div>
                         <div class="h-64 overflow-hidden relative">
                             <img src="https://images.unsplash.com/photo-1503919545889-aef636e10ad4?auto=format&fit=crop&w=700&q=80" 
@@ -520,7 +525,7 @@
     </section>
 
     <!-- 2. Sección de Contadores (Stats LOYLIZ: 4 Columnas) -->
-    <section class="bg-gradient-to-r from-brand-navyDark via-brand-navy to-brand-navyDark py-16 text-white relative overflow-hidden border-y border-brand-gold/30 shadow-inner">
+    <section class="bg-textile-dark bg-brand-navyDark py-16 text-white relative overflow-hidden border-y border-brand-gold/30 shadow-inner">
         <!-- Luces tenues de fondo -->
         <div class="absolute -top-12 left-1/4 w-72 h-72 bg-brand-gold/15 rounded-full blur-3xl pointer-events-none"></div>
         <div class="absolute -bottom-12 right-1/4 w-72 h-72 bg-brand-gold/15 rounded-full blur-3xl pointer-events-none"></div>
@@ -570,7 +575,7 @@
     </section>
 
     <!-- Main Exhibition Catalog Section (Showroom / Ficha Técnica) -->
-    <section id="catalogo" class="py-20 bg-gray-50 border-t border-gray-200">
+    <section id="catalogo" class="bg-textile-ivory py-20 bg-white border-t border-brand-gold/20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Header & Filter Tabs -->
             <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6 reveal-on-scroll">
@@ -580,9 +585,12 @@
                         Galería Interactiva & Muestrario
                     </div>
                     <h2 class="text-3xl sm:text-4xl font-display font-extrabold text-brand-navy">
-                        Catálogo de Exhibición LOYLIZ
+                        Catálogo de <span class="editorial-accent text-brand-goldHover text-[1.15em]">Exhibición</span> LOYLIZ
                     </h2>
-                    <p class="text-gray-600 text-sm mt-1">Explora cada modelo y abre su ficha técnica para coordinar muestras y cotización</p>
+                    <div class="flex flex-wrap items-center gap-3 mt-1.5">
+                        <p class="text-gray-600 text-sm">Explora cada modelo y abre su ficha técnica para coordinar muestras y cotización</p>
+                        <span id="catalog-count" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-cream/90 border border-brand-gold/35 text-[11px] font-bold text-brand-navy"></span>
+                    </div>
                 </div>
 
                 <!-- Filter Pills -->
@@ -729,7 +737,7 @@
             </div>
 
             <!-- Exhibition Notice Banner -->
-            <div class="mt-16 bg-white rounded-2xl p-6 sm:p-8 border border-brand-gold/30 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6 reveal-on-scroll">
+            <div class="stitch-accent mt-16 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 reveal-on-scroll">
                 <div class="flex items-center gap-4">
                     <div class="w-12 h-12 rounded-xl bg-brand-navy flex items-center justify-center text-brand-gold shrink-0">
                         <i data-lucide="info" class="w-6 h-6"></i>
@@ -747,8 +755,8 @@
     </section>
 
     <!-- Lookbook & Material Quality Section (Estándares de Fabricación LOYLIZ) -->
-    <section id="calidad" class="py-20 bg-brand-navy text-white relative overflow-hidden">
-        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#d48c95_1px,transparent_1px)] [background-size:16px_16px]"></div>
+    <section id="calidad" class="bg-textile-dark py-20 bg-brand-navy text-white relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#d48c95_1px,transparent_1px)] [background-size:22px_22px]"></div>
         
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -756,9 +764,12 @@
                     <span class="text-xs uppercase font-bold tracking-widest text-brand-gold bg-white/10 px-3.5 py-1.5 rounded-full inline-block border border-brand-gold/30">
                         Confección Nacional Premium
                     </span>
-                    <h2 class="text-3xl sm:text-4xl font-display font-extrabold tracking-tight">
-                        Cuidado minucioso en cada hilo y costura.
+                    <h2 class="text-3xl sm:text-4xl font-display font-extrabold tracking-tight leading-tight">
+                        Cuidado minucioso en cada <span class="editorial-accent text-brand-gold text-[1.15em]">hilo y costura.</span>
                     </h2>
+                    <div class="editorial-divider editorial-divider-left" aria-hidden="true">
+                        <span class="text-brand-gold text-xs">✦</span>
+                    </div>
                     <p class="text-gray-300 text-sm leading-relaxed">
                         En LOYLIZ combinamos telas de alta tecnología con cortes impecables. Nuestras prendas están diseñadas para resistir el uso intensivo, manteniendo suavidad al tacto y colores inalterables lavado tras lavado.
                     </p>
@@ -830,20 +841,26 @@
 
     <!-- Quick View Modal (Modal Cinemático de Inspección Técnica LOYLIZ) -->
     <div id="product-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-all duration-300">
-        <div id="modal-content" class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-hidden shadow-2xl transform scale-95 transition-all duration-300 relative border border-gray-100 flex flex-col md:flex-row">
+        <div id="modal-content" class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] md:h-[560px] overflow-hidden shadow-2xl transform scale-95 transition-all duration-300 relative border border-gray-100 flex flex-col md:flex-row">
             <!-- Botón Cerrar Accesible -->
             <button id="close-modal" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/95 text-gray-700 hover:text-brand-navy hover:bg-white flex items-center justify-center shadow-md transition-all hover:scale-105 border border-gray-100" aria-label="Cerrar ficha técnica">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
 
-            <!-- Columna Izquierda: Previsualización de Imagen & Galería Multi-vista -->
-            <div class="md:w-1/2 flex flex-col bg-gray-50 border-r border-gray-100 relative shrink-0">
-                <div id="modal-image-container" class="h-72 sm:h-80 md:h-[420px] relative overflow-hidden bg-gray-100 flex items-center justify-center">
-                    <img id="modal-image" src="" alt="" class="w-full h-full object-cover transition-opacity duration-300">
-                    <span id="modal-rubro" class="absolute top-4 left-4 px-3 py-1 bg-brand-navy/90 backdrop-blur-sm text-brand-gold text-xs font-bold rounded-full uppercase tracking-wider shadow-sm z-10"></span>
+            <!-- Columna Izquierda: Previsualización de Imagen con Lupa Textil & Galería Multi-vista -->
+            <div class="md:w-1/2 flex flex-col bg-gray-50 border-r border-gray-100 relative shrink-0 min-h-0">
+                <div id="modal-image-container" class="flex-1 min-h-[260px] sm:min-h-[300px] md:min-h-0 relative overflow-hidden bg-gray-100 flex items-center justify-center select-none">
+                    <img id="modal-image" src="" alt="" class="w-full h-full object-cover object-top">
+                    <span id="modal-rubro" class="absolute top-4 left-4 px-3 py-1 bg-brand-navy/90 backdrop-blur-sm text-brand-gold text-xs font-bold rounded-full uppercase tracking-wider shadow-sm z-10 pointer-events-none"></span>
+
+                    <!-- Indicador de Lupa Textil -->
+                    <div id="modal-zoom-hint" class="hidden absolute bottom-3.5 right-3.5 z-10 px-3 py-1.5 rounded-full bg-brand-navy/85 backdrop-blur-md text-white text-[11px] font-semibold flex items-center gap-1.5 border border-brand-gold/40 shadow-md transition-all duration-300 pointer-events-none">
+                        <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-brand-gold"></i>
+                        <span>Inspeccionar tela</span>
+                    </div>
                     
                     <!-- Estado Placeholder Brandeado si no hay fotografías subidas -->
-                    <div id="modal-empty-photos-badge" class="hidden absolute bottom-3 left-3 right-3 text-center bg-brand-navy/90 backdrop-blur-sm text-brand-gold text-[11px] font-semibold py-2 px-3 rounded-xl border border-brand-gold/30 shadow-md">
+                    <div id="modal-empty-photos-badge" class="hidden absolute bottom-3 left-3 right-3 text-center bg-brand-navy/90 backdrop-blur-sm text-brand-gold text-[11px] font-semibold py-2 px-3 rounded-xl border border-brand-gold/30 shadow-md pointer-events-none">
                         <span class="flex items-center justify-center gap-1.5">
                             <i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-gold"></i>
                             Muestrario fotográfico en confección de taller
@@ -852,30 +869,49 @@
                 </div>
 
                 <!-- Tira de Miniaturas Interactivas (Multi-Image Switcher) -->
-                <div id="modal-gallery-container" class="p-3 bg-white border-t border-gray-100 flex items-center gap-2.5 overflow-x-auto min-h-[76px]" role="tablist" aria-label="Galería de vistas del modelo">
+                <div id="modal-gallery-container" class="p-3 bg-white border-t border-gray-100 flex items-center gap-2.5 overflow-x-auto min-h-[76px] shrink-0" role="tablist" aria-label="Galería de vistas del modelo">
                     <!-- Inyectadas dinámicamente -->
                 </div>
             </div>
 
-            <!-- Columna Derecha: Ficha Técnica Detallada con Scroll Independiente -->
-            <div id="modal-body-scroll" class="md:w-1/2 p-6 sm:p-8 flex flex-col justify-between overflow-y-auto max-h-[85vh] md:max-h-[500px]">
-                <div>
+            <!-- Columna Derecha: Ficha Técnica con Scroll Independiente y CTA Fijo Inferior -->
+            <div class="md:w-1/2 flex flex-col max-h-[58vh] md:max-h-none md:h-full min-h-0 bg-white">
+                <div id="modal-body-scroll" class="flex-1 overflow-y-auto p-6 sm:p-8 pb-4">
                     <span id="modal-code" class="text-xs font-mono text-gray-400 block mb-1">REF: --</span>
-                    <h3 id="modal-title" class="font-display font-extrabold text-2xl text-brand-navy mb-2 leading-tight"></h3>
+                    <h3 id="modal-title" class="font-display font-extrabold text-2xl text-brand-navy mb-2 leading-tight pr-8"></h3>
                     <p id="modal-desc" class="text-gray-600 text-xs sm:text-sm leading-relaxed mb-4"></p>
 
-                    <!-- Tallas Disponibles Renderizadas como Píldoras Limpias -->
+                    <!-- Selector Interactivo de Colores con Cambio de Imagen -->
+                    <div id="modal-colors-selector-wrap" class="hidden mb-4">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-brand-navy">
+                                Colores Disponibles <span class="font-normal normal-case text-gray-400">(toca para ver foto)</span>
+                            </span>
+                            <span id="modal-selected-color-badge" class="hidden inline-flex items-center gap-1.5 text-[11px] font-bold text-brand-navy bg-brand-cream px-2.5 py-0.5 rounded-full border border-brand-gold/40">
+                                <span id="modal-selected-color-dot" class="w-2.5 h-2.5 rounded-full border border-black/20 shrink-0"></span>
+                                <span id="modal-selected-color-name"></span>
+                            </span>
+                        </div>
+                        <div id="modal-color-swatches" class="flex flex-wrap items-center gap-2.5" role="radiogroup" aria-label="Seleccionar color de la prenda">
+                            <!-- Círculos de color inyectados dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- Selector Interactivo de Tallas (conectado a WhatsApp) -->
                     <div class="mb-4">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-brand-navy block mb-2">
-                            Tallas Disponibles:
-                        </span>
-                        <div id="modal-sizes-pills" class="flex flex-wrap items-center gap-1.5">
-                            <!-- Píldoras inyectadas dinámicamente -->
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-brand-navy">
+                                Tallas Disponibles <span class="font-normal normal-case text-gray-400">(elige para cotizar)</span>
+                            </span>
+                            <span id="modal-selected-size-badge" class="hidden text-[11px] font-bold text-brand-goldHover bg-brand-cream px-2.5 py-0.5 rounded-full border border-brand-gold/40"></span>
+                        </div>
+                        <div id="modal-sizes-pills" class="flex flex-wrap items-center gap-2" role="group" aria-label="Seleccionar talla">
+                            <!-- Botones de talla inyectados dinámicamente -->
                         </div>
                     </div>
 
                     <!-- Ficha de Especificaciones Técnicas (JSONB & Atributos) -->
-                    <div class="border-t border-b border-gray-100 py-3.5 my-3 space-y-2 text-xs">
+                    <div class="border-t border-gray-100 pt-3.5 mt-3 space-y-2 text-xs">
                         <div class="flex justify-between items-start gap-4">
                             <span class="text-gray-400 shrink-0">Tela / Composición:</span>
                             <span id="modal-fabric" class="font-semibold text-gray-800 text-right">--</span>
@@ -896,11 +932,11 @@
                     </div>
                 </div>
 
-                <!-- Botón CTA Principal: Cotización Dinámica por WhatsApp -->
-                <div class="pt-4">
-                    <a id="modal-whatsapp-link" href="#" target="_blank" class="w-full py-3.5 bg-brand-navy text-brand-gold hover:bg-brand-navyDark rounded-xl font-bold text-xs uppercase tracking-wider text-center transition flex items-center justify-center gap-2 border border-brand-gold/40 shadow-md hover:shadow-lg hover:scale-[1.01]">
+                <!-- Botón CTA Principal Fijo: Cotización Dinámica por WhatsApp -->
+                <div class="px-6 sm:px-8 py-4 border-t border-gray-100 bg-white/95 backdrop-blur-sm shrink-0">
+                    <a id="modal-whatsapp-link" href="#" target="_blank" class="shimmer-effect w-full py-3.5 bg-brand-navy text-brand-gold hover:bg-brand-navyDark rounded-xl font-bold text-xs uppercase tracking-wider text-center transition flex items-center justify-center gap-2 border border-brand-gold/40 shadow-md hover:shadow-lg hover:scale-[1.01]">
                         <i data-lucide="message-circle" class="w-4 h-4 text-brand-gold"></i>
-                        <span>Solicitar Cotización por WhatsApp</span>
+                        <span id="modal-whatsapp-label">Solicitar Cotización por WhatsApp</span>
                     </a>
                 </div>
             </div>
@@ -913,12 +949,12 @@
             <div class="bg-gray-50 rounded-3xl border border-gray-200 overflow-hidden shadow-sm">
                 <div class="grid grid-cols-1 lg:grid-cols-12">
                     <!-- Left Info -->
-                    <div class="lg:col-span-5 bg-brand-navy p-8 sm:p-12 text-white flex flex-col justify-between relative overflow-hidden">
+                    <div class="lg:col-span-5 bg-textile-dark bg-brand-navy p-8 sm:p-12 text-white flex flex-col justify-between relative overflow-hidden">
                         <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-brand-gold/15 rounded-full blur-2xl"></div>
 
                         <div class="relative z-10 space-y-6">
                             <span class="text-xs font-bold uppercase tracking-widest text-brand-gold">Asesoría Directa</span>
-                            <h3 class="text-3xl font-display font-extrabold text-white">¿Listo para renovar tu imagen o la de tu equipo?</h3>
+                            <h3 class="text-3xl font-display font-extrabold text-white leading-tight">¿Listo para renovar tu <span class="editorial-accent text-brand-gold text-[1.15em]">imagen</span> o la de tu equipo?</h3>
                             <p class="text-gray-300 text-xs sm:text-sm leading-relaxed">
                                 Ya sea para uniformes médicos, dotaciones corporativas o colecciones deportivas de la LVBP, te asesoramos en selección de telas, tallas y personalización.
                             </p>
@@ -1007,17 +1043,17 @@
     </section>
 
     <!-- Footer LOYLIZ -->
-    <footer class="bg-brand-navyDark text-white pt-16 pb-12 border-t border-brand-gold/30">
+    <footer class="bg-textile-dark bg-brand-navyDark text-white pt-16 pb-12 border-t border-brand-gold/30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-white/10">
                 <!-- Col 1: Brand Info -->
                 <div class="lg:col-span-2 space-y-4">
                     <div class="flex items-center gap-2.5">
-                        <img src="img/productos/sweater-snoopy/Logos/florfondoazul.png"
+                        <img src="img/logos/florfondoazul.png"
                             alt="Imagotipo LOYLIZ"
                             class="w-10 h-10 rounded-xl object-contain shadow-md border border-brand-gold/30 shrink-0">
                         <div class="flex flex-col items-start justify-center">
-                            <img src="img/productos/sweater-snoopy/Logos/BlancoLogo.png"
+                            <img src="img/logos/BlancoLogo.png"
                                 alt="LOYLIZ"
                                 class="h-7 w-auto object-contain">
                         </div>
@@ -1074,28 +1110,36 @@
             <!-- Bottom Copyright -->
             <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-4">
                 <p>&copy; 2026 LOYLIZ. Todos los derechos reservados. Diseño, Asesoría & Confección Premium.</p>
-                <div class="flex items-center space-x-4">
-                    <span class="inline-flex items-center gap-1.5 text-gray-400">
-                        <span class="w-2.5 h-2.5 rounded-full bg-brand-gold"></span>
-                        <span id="palette-footer-label">Midnight Navy (#152942) & Palo de Rosa (#D48C95)</span>
+                <div class="flex items-center space-x-3">
+                    <span class="inline-flex items-center gap-2 text-gray-300">
+                        <span class="text-brand-gold">✦</span>
+                        <span class="font-editorial italic text-sm text-brand-cream/90">Atelier LOYLIZ · Confección Nacional</span>
                     </span>
                 </div>
             </div>
         </div>
     </footer>
 
+    <!-- Botón Flotante "Volver Arriba" con Anillo de Progreso -->
+    <button id="back-to-top" type="button" aria-label="Volver arriba" class="fixed bottom-24 right-6 z-40 w-12 h-12 rounded-full bg-white/95 backdrop-blur-md text-brand-navy shadow-xl border border-brand-gold/40 flex items-center justify-center group">
+        <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="21" fill="none" stroke="rgba(212, 140, 149, 0.22)" stroke-width="2.5"></circle>
+            <circle id="back-to-top-ring" cx="24" cy="24" r="21" fill="none" stroke="#D48C95" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="131.95" stroke-dashoffset="131.95"></circle>
+        </svg>
+        <i data-lucide="arrow-up" class="w-4 h-4 relative z-10 group-hover:-translate-y-0.5 transition-transform"></i>
+    </button>
+
     <!-- Floating WhatsApp Action (+58 416-3329389) -->
-    <a href="https://api.whatsapp.com/send?phone=584163329389&text=%C2%A1Hola%20LOYLIZ!%20Quiero%20recibir%20asesor%C3%ADa%20para%20renovar%20mis%20prendas%2Funiformes." target="_blank" class="pulse-glow fixed bottom-6 right-6 z-40 bg-brand-navy text-brand-gold p-3.5 rounded-full shadow-2xl border-2 border-brand-gold/70 hover:scale-110 transition-transform group flex items-center gap-2">
+    <a href="https://api.whatsapp.com/send?phone=584163329389&text=%C2%A1Hola%20LOYLIZ!%20Quiero%20recibir%20asesor%C3%ADa%20para%20renovar%20mis%20prendas%2Funiformes." target="_blank" class="pulse-glow fixed bottom-6 right-6 z-40 bg-brand-navy text-brand-gold p-3.5 rounded-full shadow-2xl border-2 border-brand-gold/70 hover:scale-105 transition-transform group flex items-center gap-2">
         <i data-lucide="message-circle" class="w-6 h-6"></i>
         <span class="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-300 text-xs font-bold whitespace-nowrap text-white pr-1">Asesoría WhatsApp</span>
     </a>
 
     <!-- Scripts: Configuración Supabase, Servicio de Catálogo, Carrusel Hero y Lógica LOYLIZ -->
-    <script src="js/supabase-config.js"></script>
-    <script src="js/catalog-service.js"></script>
-    <script src="js/main.js"></script>
-    <script src="js/theme-switcher.js"></script>
-    <script src="js/hero-carousel.js"></script>
+    <script src="js/supabase-config.js?v=20261210_03"></script>
+    <script src="js/catalog-service.js?v=20261210_03"></script>
+    <script src="js/main.js?v=20261210_03"></script>
+    <script src="js/hero-carousel.js?v=20261210_02"></script>
     <script>
         // Init Lucide Icons
         lucide.createIcons();
