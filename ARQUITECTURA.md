@@ -15,6 +15,7 @@
 | **Ash Rose / Rosa Cenizo** (Hover) | `#B36573` | `rgb(179, 101, 115)` | Estados hover en botones interactivos y bordes destacados |
 | **Textile Ivory / Marfil Textil** (Cálido) | `#FAECDA` | `rgb(250, 236, 218)` | Fondos secundarios, tarjetas cálidas y contrastes suaves |
 
+- **Tipografía Editorial (Acentos):** `'Cormorant Garamond', Georgia, serif` (Cursiva SemiBold para palabras clave de atelier).
 - **Tipografía Display (Títulos):** `'Montserrat', sans-serif` (Pesos 600 SemiBold, 700 Bold, 800 ExtraBold).
 - **Tipografía de Lectura (Cuerpo):** `'Open Sans', sans-serif` (Pesos 400 Regular, 500 Medium, 600 SemiBold).
 
@@ -24,20 +25,29 @@
 
 ```
 tienda-textil-catalogo/
-├── index.html                # Catálogo público interactivo, Hero con carrusel y cotizador WhatsApp
-├── admin.html                # Panel administrativo privado con login Supabase, CRUD y subida a Storage
-├── ARQUITECTURA.md           # Memoria técnica del proyecto y referencia de IA (este archivo)
-├── README.md                 # Documentación general del repositorio
-├── .gitignore                # Reglas de exclusión de Git
+├── index.html                # Catálogo público editorial, Hero, Scroll Spy, swatches de color, lupa textil y WhatsApp
+├── admin.html                # Panel administrativo privado con login Supabase, CRUD, WebP y selector de color por foto
+├── AGENTS.md                 # Guía automática de contexto para agentes de IA y desarrolladores multi-equipo
+├── ARQUITECTURA.md           # Memoria técnica del proyecto (este archivo)
+├── README.md                 # Documentación general y flujo multi-equipo
+├── .editorconfig             # Estándar de formato entre equipos
+├── .gitattributes            # Normalización LF/CRLF entre Windows/Mac/Linux
+├── .gitignore                # Exclusión de credenciales locales y archivos temporales
+├── .agents/
+│   └── rules/
+│       └── loyliz-context.md # Regla persistente de workspace para Antigravity
+├── docs/
+│   └── ESTADO_PROYECTO.md    # Bitácora viva (handoff) de avance y pendientes entre equipos
+├── supabase/
+│   └── schema.sql            # Script SQL versionado de permisos, RLS y bucket Storage
 ├── css/
-│   └── styles.css            # Variables CSS dinámicas, transiciones del carrusel y micro-animaciones
+│   └── styles.css            # Variables de marca, texturas textiles SVG, spotlight, swatches, lupa y accesibilidad
 ├── js/
 │   ├── supabase-config.js    # Credenciales de conexión unificada (REST API & Storage) para Browser/ESM
 │   ├── hero-carousel.js      # Carrusel Hero autónomo: auto-play 4.5s, swipe táctil, cero solapamiento
-│   ├── catalog-service.js    # Servicio del catálogo público con caché en sessionStorage y fallback
-│   ├── admin.js              # Controlador del panel admin: auth, compresión WebP Canvas y RLS
-│   ├── main.js               # Lógica interactiva del catálogo: filtros, modal cinemático y WhatsApp
-│   └── theme-switcher.js     # Selector y persistencia de temas visuales
+│   ├── catalog-service.js    # Servicio del catálogo público con caché, fallback y normalización de colorVariants
+│   ├── admin.js              # Controlador del panel admin: auth, WebP Canvas, RLS y variantes de color por foto
+│   └── main.js               # Catálogo interactivo: swatches, lupa textil 2×, tallas, Scroll Spy y spotlight
 └── img/
     ├── logos/                # Imagotipos y logotipos oficiales de LOYLIZ en PNG transparente
     └── productos/            # Fotografías de prendas y muestrarios locales
@@ -105,7 +115,7 @@ const HERO_SLIDES = [
 | `descripcion` | `text` | Descripción detallada de confección |
 | `tela` | `text` | Composición textil de la prenda |
 | `tallas` | `text[]` (Array) | Tallas disponibles (ej: `['XS', 'S', 'M', 'L', 'XL']`) |
-| `especificaciones` | `jsonb` | Atributos adicionales empaquetados (`genero`, `colores`, `uso_recomendado` y especificaciones técnicas personalizadas) |
+| `especificaciones` | `jsonb` | Atributos adicionales empaquetados (`genero`, `colores`, `uso_recomendado`, `variantes_color: [{ nombre, hex, imageUrl, imageUrls }]` y especificaciones técnicas personalizadas) |
 | `destacado` | `boolean` | Indicador de producto destacado |
 | `activo` | `boolean` | Control de visibilidad en el catálogo |
 | `created_at` | `timestamptz` | Marca de tiempo de registro |
@@ -171,9 +181,10 @@ CREATE POLICY "Gestion fotos storage admin" ON storage.objects FOR ALL TO authen
 
 - **Autenticación:** Supabase Auth vía correo y contraseña.
 - **Compresión WebP en Cliente:** Utiliza HTML5 Canvas para reescalar imágenes a máximo 1400px con calidad 82% WebP antes de subirlas al Storage.
+- **Variantes de Color por Fotografía:** Cada imagen en la galería del formulario permite asignar un tono (`colorHex`) y nombre (`colorName`) mediante selector visual o paleta rápida de 8 tonos textiles. Al guardar, se persiste `especificaciones.variantes_color` sin requerir migraciones SQL, habilitando círculos de color interactivos en tarjetas y modal del catálogo público.
 - **Guard de Concurrencia:** La bandera `isLoadingDashboard` evita que `initDashboard()` se ejecute dos veces en paralelo al cargar la página o al recibir el evento de sesión de Supabase.
 - **Manejo de Sesión Caducada:** Si el token expira (`PGRST301` / `JWT expired`), la función `isSessionExpiredError` cierra la sesión y devuelve al usuario a la pantalla de login con un aviso amigable, evitando paneles rotos.
-- **Control de Caché de Navegador:** Se utilizan parámetros de versión (`?v=20261119_02`) en las etiquetas `<script>` y meta tags anti-caché en el `<head>`.
+- **Control de Caché de Navegador:** Se utilizan parámetros de versión (`?v=20261210_03`) en las etiquetas `<script>` y `<link>` junto con meta tags anti-caché.
 
 ---
 

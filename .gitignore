@@ -1,6 +1,24 @@
-# Archivos locales de notas
+# Archivos locales de notas y credenciales privadas (NUNCA subir a Git)
 datos_SUPABASE.txt
+.env
+.env.*
+*.secret
+*.key
 
-# Archivos del sistema
+# Archivos del sistema operativo
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Editores, IDEs y logs locales
+.vscode/
+.idea/
+*.swp
+*.swo
+*.log
+npm-debug.log*
+
+# Dependencias o carpetas temporales si se llegan a crear localmente
+node_modules/
+tmp/
+temp/

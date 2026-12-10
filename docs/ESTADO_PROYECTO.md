@@ -1,0 +1,82 @@
+# Estado del Proyecto & Bitácora Multi-Equipo (Handoff)
+
+> **Última actualización:** 2026-12-10  
+> **Rama activa:** `main`  
+> **Propósito:** Mantener el hilo exacto del proyecto al cambiar entre equipos (oficina, casa, laptop).
+
+---
+
+## 1. Cómo retomar desde otro equipo
+
+```powershell
+# 1. Traer los últimos cambios desde GitHub
+git pull origin main
+
+# 2. Levantar servidor local sin caché
+npx http-server -p 8080 -c-1
+# Alternativa con Python:
+# py -m http.server 8080
+```
+
+- **Catálogo local:** http://localhost:8080/
+- **Panel Admin local:** http://localhost:8080/admin.html
+- **Catálogo en vivo (GitHub Pages):** https://suyinisturiz.github.io/tienda-textil-catalogo/
+- **Panel Admin en vivo:** https://suyinisturiz.github.io/tienda-textil-catalogo/admin.html
+- **Usuarios Admin (Supabase Auth):** https://supabase.com/dashboard/project/coedkmgwbuxskconzbdp/auth/users
+
+---
+
+## 2. Completado recientemente (2026-12-10)
+
+### A. Pack Visual Premium (`index.html`, `css/styles.css`, `js/main.js`, `js/hero-carousel.js`)
+- **Tipografía editorial:** Se añadió *Cormorant Garamond* en cursiva (`.editorial-accent`) combinada con *Montserrat* y *Open Sans*, más separadores editoriales con estrella `✦`.
+- **Texturas textiles SVG:** Se aplicaron tramas finas `.bg-textile-ivory` y `.bg-textile-dark` para dar acabado táctil sin peticiones externas.
+- **Header inteligente:** Compactación suave al hacer scroll, barra de progreso de lectura (`2.5px` en degradado Palo de Rosa), **Scroll Spy** en navegación desktop y menú móvil con animación suave.
+- **Modal cinemático mejorado:**
+  - Altura simétrica (`560px` en escritorio), foto a altura completa (`object-top`) y CTA de WhatsApp fijo en el pie.
+  - **Lupa / Zoom textil (2.05×)** al pasar el cursor o tocar la foto del producto.
+  - **Selector interactivo de tallas** conectado dinámicamente al botón y mensaje de WhatsApp.
+  - Especificaciones depuradas sin duplicar `colores` ni `uso_recomendado`.
+- **Limpieza y pulido:**
+  - Se eliminó el botón flotante de selector de paletas (la paleta oficial ya quedó establecida).
+  - Se agregó botón flotante **Volver arriba** con anillo SVG de progreso.
+  - Se corrigieron rutas de logos a `img/logos/`, se refinó el 3D Tilt (máx. `3.2°`) con brillo **spotlight**, se extendió `prefers-reduced-motion` globalmente y se eliminaron los 404 de `img/hero-1..4.jpg`.
+
+### B. Sistema de Variantes de Color con Cambio de Imagen (`admin.html`, `js/admin.js`, `js/catalog-service.js`, `js/main.js`, `css/styles.css`)
+- **Sin migraciones SQL:** Las variantes se guardan en `productos.especificaciones.variantes_color` como `[{ nombre, hex, imageUrl, imageUrls }]`.
+- **En `admin.html`:** Cada foto subida en la galería incluye selector de color visual, paleta rápida de 8 tonos textiles y nombre del tono; soporta múltiples vistas (frente, laterales, espalda) por color. La tabla de inventario muestra las bolitas de color configuradas.
+- **En `index.html`:** Bolitas de color clicables tanto en las **tarjetas del catálogo** como en el **modal**, con cambio suave de foto, herencia del color elegido al abrir el modal y envío automático de **modelo + referencia + color + talla** a WhatsApp.
+
+### C. Imágenes generadas del Sweater Hoodie Hello Kitty en Blanco Puro
+- Guardadas y listas para subir desde `admin.html` en `img/productos/sweater-hello-kitty-blanco/`:
+  - `hello-kitty-blanco-frente.jpg` (corregida con Hello Kitty sosteniendo la fresa en el brazo izquierdo)
+  - `hello-kitty-blanco-lateral-izq.jpg`
+  - `hello-kitty-blanco-lateral-der.jpg`
+  - `hello-kitty-blanco-espalda.jpg`
+
+### D. Estructura Multi-Equipo
+- Creados `AGENTS.md`, `.agents/rules/loyliz-context.md`, `docs/ESTADO_PROYECTO.md`, `supabase/schema.sql`, `.editorconfig`, `.gitattributes` y `.gitignore` ampliado.
+
+---
+
+## 3. Pendientes sugeridos para la próxima sesión (desde casa)
+
+1. **Publicar el Sweater Hoodie Hello Kitty con variantes de color en `admin.html`:**
+   - Subir las 4 fotos **Fucsia** (asignar color `Fucsia` `#C91B62`) y las 4 fotos **Blanco Puro** desde `img/productos/sweater-hello-kitty-blanco/` (asignar botón rápido `Blanco Puro` `#F8FAFC`).
+   - Verificar las bolitas de color en `index.html` (tarjeta + modal + WhatsApp).
+   - *(Opcional)* Corregir también el brazo izquierdo de la foto frontal **Fucsia** original para que muestre Hello Kitty con la fresa igual que la blanca.
+2. **Limpiar registros de prueba en Supabase (`admin.html`):**
+   - Eliminar o editar los modelos de prueba actuales (`xzc` / `LLZ-KID-58`, `mod` / `LLZ-BAS-29`) y reemplazar la foto del `Conjunto Quirúrgico Ergofit Pro` (`LLZ-MED-01`) por su fotografía real.
+3. **Fotografías reales de taller para Hero y secciones estáticas:**
+   - Reemplazar las fotos de stock en `js/hero-carousel.js`, `#rubros` y `#calidad` por fotografías reales de prendas confeccionadas por LOYLIZ.
+4. **Limpieza opcional del repositorio:**
+   - Revisar y eliminar la carpeta duplicada `img/productos/sweater-snoopy/Logos/` (ya no está referenciada desde `index.html`; los logos oficiales viven en `img/logos/`).
+
+---
+
+## 4. Checklist al terminar cada sesión
+
+- [ ] Probar cambios en `http://localhost:8080/` y `http://localhost:8080/admin.html`.
+- [ ] Actualizar `?v=YYYYMMDD_NN` si se editaron JS/CSS.
+- [ ] Actualizar esta bitácora (`docs/ESTADO_PROYECTO.md`).
+- [ ] Ejecutar `git status`, `git commit` y `git push origin main`.

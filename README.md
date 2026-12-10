@@ -13,6 +13,7 @@
 | **Color de Acento** | Palo de Rosa | `#D48C95` (`rgb(212 140 149)`) | Botones de acción, badges, halos y detalles luminosos |
 | **Color Hover Acento** | Rosa Cenizo | `#B36573` (`rgb(179 101 115)`) | Estados hover en botones interactivos y acentos |
 | **Color Fondo Cálido** | Marfil Textil | `#FAECDA` (`rgb(250 236 218)`) | Marfil suave, tarjetas crema y fondo cálido |
+| **Tipografía Editorial** | 'Cormorant Garamond', serif (cursiva) | Pesos Medium (500) y SemiBold (600) | Acentos artísticos en titulares clave y firma de atelier |
 | **Tipografía Display** | 'Montserrat', sans-serif | Pesos Bold (700) y SemiBold (600) | Títulos principales (H1, H2, H3), logotipo y cifras |
 | **Tipografía Cuerpo** | 'Open Sans', sans-serif | Peso Regular (400) y Medium (500) | Párrafos, fichas técnicas, viñetas y descripciones |
 
@@ -34,12 +35,12 @@ LOYLIZ
 │   ├── 5. Uniformes Corporativos ("Identidad Empresarial")
 │   └── 6. Infantil & Juvenil ("Comodidad para Crecer")
 ├── ✦ Sección de Contadores / Stats (+1000 Guardias Cómodas, 100% Confección Nacional, +50 Marcas, ∞ Opciones)
-├── Catálogo de Exhibición Interactivo (Filtros por línea + Tarjeta Ficha Técnica con modelo REF: LLZ-MED-01)
-├── Modal Cinemático de Inspección Técnica (Ficha técnica completa y botón a WhatsApp directo)
+├── Catálogo de Exhibición Interactivo (Filtros por línea + Tarjetas con swatches de color + Ficha Técnica)
+├── Modal Cinemático de Inspección Técnica (Lupa textil 2×, selector de color y talla, botón a WhatsApp)
 ├── Estándares de Calidad (Doble Pespunte, Microfibra Antifluido de 4 vías y Asesoría de Imagen)
 ├── Módulo de Asesoría & Formulario de Cotización
 ├── Footer Informativo (Valencia, Edo. Carabobo + Horarios + WhatsApp + Créditos)
-├── 🎨 Botón Flotante: Selector de Paleta Oficial (Midnight Navy & Palo de Rosa predeterminado)
+├── ↑ Botón Flotante: Volver Arriba con anillo de progreso de lectura
 └── 💬 Botón Flotante: WhatsApp Directo (+58 416-3329389 con mensaje prellenado)
 ```
 
@@ -61,21 +62,42 @@ LOYLIZ
 | **Estructura** | HTML5 Semántico | Maquetación limpia, accesible y optimizada para SEO |
 | **Estilos** | Tailwind CSS (CDN) | Framework de utilidades para layout y diseño responsivo |
 | **Estilos Personalizados** | CSS3 Moderno (`css/styles.css`) | Variables CSS dinámicas, keyframes de animación y micro-interacciones |
-| **Lógica & Estado** | JavaScript ES6+ (`js/main.js`) | Filtrado de catálogo, modal de ficha técnica, contadores y tilt 3D |
-| **Gestión de Temas** | JavaScript ES6+ (`js/theme-switcher.js`) | Motor de cálculo de contrastes, paletas y persistencia local |
+| **Lógica & Estado** | JavaScript ES6+ (`js/main.js`, `js/catalog-service.js`) | Catálogo dinámico Supabase, variantes de color, lupa textil, selector de tallas, Scroll Spy y spotlight |
+| **Panel Admin** | HTML5 + Supabase Auth & Storage (`admin.html`, `js/admin.js`) | CRUD de prendas, compresión WebP en cliente y asignación visual de colores por fotografía |
+| **Contexto Multi-Equipo** | `AGENTS.md`, `docs/ESTADO_PROYECTO.md`, `ARQUITECTURA.md` | Memoria técnica y bitácora sincronizada en Git para retomar el trabajo desde cualquier PC |
 | **Iconografía** | Lucide Icons (CDN) | Iconos vectoriales ligeros de alta legibilidad |
 | **Tipografía** | Google Fonts | *Montserrat* (títulos) y *Open Sans* (cuerpo de lectura) |
 | **Versionado** | Git | Control de versiones y sincronización en GitHub |
 
 ---
 
-## 5. Instrucciones de Uso y Visualización
+## 5. Ejecución Local y Flujo Multi-Equipo
 
-1. **Abrir la plantilla:** Haz doble clic en el archivo `index.html` en tu navegador web preferido (Chrome, Edge, Firefox, Safari).
-2. **Probar combinaciones de color:** Haz clic en el botón flotante 🎨 **"Paletas de Color"** en la esquina inferior izquierda.
-3. **Inspeccionar prendas:** Haz clic en cualquier tarjeta del catálogo o en *"Ver Ficha Técnica"* para abrir el modal de detalles y simular la solicitud de cotización por WhatsApp.
-4. **Volver a la versión original en Git (si fuera necesario):**
+### Ejecutar localmente (PowerShell)
+```powershell
+# Opción A (Node.js - recomendada sin caché):
+npx http-server -p 8080 -c-1
+
+# Opción B (Python):
+py -m http.server 8080
+```
+
+- **Catálogo local:** `http://localhost:8080/`
+- **Panel administrativo local:** `http://localhost:8080/admin.html`
+- **Sitio en vivo (GitHub Pages):** https://suyinisturiz.github.io/tienda-textil-catalogo/
+- **Panel administrativo en vivo:** https://suyinisturiz.github.io/tienda-textil-catalogo/admin.html
+
+### Protocolo para trabajar desde varios equipos sin perder contexto
+1. **Al empezar en un equipo:**
    ```powershell
-   git checkout v1-original-navy-gold
+   git pull origin main
+   ```
+   Revisa `docs/ESTADO_PROYECTO.md` (y `AGENTS.md`) para ver exactamente qué se avanzó y qué sigue pendiente.
+2. **Al terminar la sesión:**
+   Actualiza `docs/ESTADO_PROYECTO.md` y sube los cambios:
+   ```powershell
+   git add .
+   git commit -m "feat/docs: resumen de cambios"
+   git push origin main
    ```
 
