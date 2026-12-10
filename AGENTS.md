@@ -53,9 +53,9 @@ Este archivo garantiza que cualquier desarrollador o agente de IA (Antigravity, 
 
 ## 4. Convenciones Técnicas y Reglas de Trabajo
 
-1. **Al iniciar sesión en cualquier equipo:**
-   - Ejecutar `git pull origin main`.
-   - Leer `docs/ESTADO_PROYECTO.md` para retomar exactamente donde quedó la última sesión.
+1. **Al iniciar sesión en cualquier equipo (Rutina `iniciar sesión`):**
+   - Si el usuario escribe **"iniciar sesión"** (o `/iniciar-sesion`), ejecuta la rutina en `.agents/skills/iniciar-sesion/SKILL.md` (o `.\scripts\iniciar-sesion.ps1` en consola).
+   - Ejecutar `git pull origin main` y leer `docs/ESTADO_PROYECTO.md` para retomar exactamente donde quedó la última sesión.
 2. **Cache-busting obligatorio:**
    - Al modificar `css/styles.css`, `js/main.js`, `js/catalog-service.js`, `js/hero-carousel.js` o `js/admin.js`, incrementar el parámetro `?v=YYYYMMDD_NN` en `index.html` y/o `admin.html`.
 3. **Variantes de color sin migraciones SQL:**
@@ -65,7 +65,8 @@ Este archivo garantiza que cualquier desarrollador o agente de IA (Antigravity, 
    - Usar siempre `img/logos/` (no `img/productos/sweater-snoopy/Logos/`).
 5. **Seguridad:**
    - Nunca guardar contraseñas, `service_role` keys ni `datos_SUPABASE.txt` en el repositorio.
-6. **Al cerrar sesión en un equipo:**
+6. **Al cerrar sesión en un equipo (Rutina `cerrar sesión`):**
+   - Si el usuario escribe **"cerrar sesión"** / **"cierre de sesión"** (o `/cerrar-sesion`), ejecuta la rutina en `.agents/skills/cerrar-sesion/SKILL.md` (o `.\scripts\cerrar-sesion.ps1` en consola).
    - Actualizar `docs/ESTADO_PROYECTO.md` con lo hecho y los siguientes pasos.
    - Verificar sintaxis (`node --check js/*.js`) y probar localmente (`npx http-server -p 8080 -c-1`).
    - Hacer `git add`, `git commit` descriptivo y `git push origin main`.

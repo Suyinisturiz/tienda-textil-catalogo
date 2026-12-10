@@ -88,16 +88,13 @@ py -m http.server 8080
 - **Panel administrativo en vivo:** https://suyinisturiz.github.io/tienda-textil-catalogo/admin.html
 
 ### Protocolo para trabajar desde varios equipos sin perder contexto
-1. **Al empezar en un equipo:**
-   ```powershell
-   git pull origin main
-   ```
-   Revisa `docs/ESTADO_PROYECTO.md` (y `AGENTS.md`) para ver exactamente qué se avanzó y qué sigue pendiente.
-2. **Al terminar la sesión:**
-   Actualiza `docs/ESTADO_PROYECTO.md` y sube los cambios:
-   ```powershell
-   git add .
-   git commit -m "feat/docs: resumen de cambios"
-   git push origin main
-   ```
+- **Con el asistente IA (Antigravity):**
+  - Al llegar a un equipo, escribe en el chat: **`iniciar sesión`** (descarga cambios de GitHub, lee `docs/ESTADO_PROYECTO.md` y te resume los pendientes).
+  - Al terminar de trabajar, escribe en el chat: **`cerrar sesión`** (valida sintaxis JS y caché, actualiza `docs/ESTADO_PROYECTO.md` y hace `commit` + `push` a GitHub).
+- **Desde terminal PowerShell:**
+  ```powershell
+  .\scripts\iniciar-sesion.ps1 -StartServer
+  # ... al finalizar:
+  .\scripts\cerrar-sesion.ps1 -Mensaje "feat: resumen de avances"
+  ```
 

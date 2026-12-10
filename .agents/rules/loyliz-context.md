@@ -11,3 +11,6 @@ Al iniciar cualquier conversación o tarea en este repositorio (`tienda-textil-c
 3. Si editas archivos JS o CSS, recuerda actualizar el parámetro de cache-busting `?v=YYYYMMDD_NN` en `index.html` o `admin.html` y verificar la sintaxis con `node --check`.
 4. Antes de realizar un `git push` de cierre de sesión, actualiza `docs/ESTADO_PROYECTO.md` con lo avanzado y lo pendiente para el próximo equipo.
 5. Nunca incluir credenciales privadas, contraseñas de Supabase Auth ni archivos locales como `datos_SUPABASE.txt` en commits.
+6. **Rutinas rápidas del usuario:**
+   - Cuando el usuario diga **"iniciar sesión"** / **"iniciar sesion"** (o `/iniciar-sesion`), lee y ejecuta inmediatamente el skill `.agents/skills/iniciar-sesion/SKILL.md` (verifica estado local, hace `git pull origin main`, lee `docs/ESTADO_PROYECTO.md` y resume pendientes).
+   - Cuando el usuario diga **"cerrar sesión"** / **"cerrar sesion"** / **"cierre de sesión"** (o `/cerrar-sesion`), lee y ejecuta inmediatamente el skill `.agents/skills/cerrar-sesion/SKILL.md` (verifica sintaxis JS y cache-busting, actualiza `docs/ESTADO_PROYECTO.md`, hace `git commit` y `git push origin main`).

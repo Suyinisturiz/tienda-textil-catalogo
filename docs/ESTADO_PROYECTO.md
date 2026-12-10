@@ -8,14 +8,16 @@
 
 ## 1. Cómo retomar desde otro equipo
 
-```powershell
-# 1. Traer los últimos cambios desde GitHub
-git pull origin main
+- **Desde el chat de Antigravity (automático):** Escribe simplemente **`iniciar sesión`** al empezar a trabajar, y **`cerrar sesión`** al terminar (ejecuta las rutinas en `.agents/skills/`).
+- **Desde PowerShell (manual o con script):**
 
-# 2. Levantar servidor local sin caché
+```powershell
+# Opción con rutina de consola:
+.\scripts\iniciar-sesion.ps1 -StartServer
+
+# O comandos directos:
+git pull origin main
 npx http-server -p 8080 -c-1
-# Alternativa con Python:
-# py -m http.server 8080
 ```
 
 - **Catálogo local:** http://localhost:8080/
