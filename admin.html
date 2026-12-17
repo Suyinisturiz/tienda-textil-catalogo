@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <title>LOYLIZ | Panel de Administración de Catálogo & Storage</title>
     <!-- Favicon Oficial LOYLIZ -->
-    <link rel="icon" type="image/png" href="img/productos/sweater-snoopy/Logos/florfondoazul.png">
+    <link rel="icon" type="image/png" href="img/logos/florfondoazul.png">
 
     <!-- Tipografías Oficiales: Montserrat (Display) & Open Sans (Cuerpo) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -89,8 +89,8 @@
             <!-- Encabezado de la Tarjeta de Acceso -->
             <div class="bg-brand-navy p-8 text-center text-white relative border-b border-brand-gold/30">
                 <div class="inline-flex items-center gap-3 mb-3">
-                    <img src="img/productos/sweater-snoopy/Logos/florfondoazul.png" alt="Imagotipo LOYLIZ" class="w-12 h-12 rounded-xl object-contain shadow-md border border-brand-gold/40">
-                    <img src="img/productos/sweater-snoopy/Logos/BlancoLogo.png" alt="LOYLIZ" class="h-8 w-auto object-contain">
+                    <img src="img/logos/florfondoazul.png" alt="Imagotipo LOYLIZ" class="w-12 h-12 rounded-xl object-contain shadow-md border border-brand-gold/40">
+                    <img src="img/logos/BlancoLogo.png" alt="LOYLIZ" class="h-8 w-auto object-contain">
                 </div>
                 <h1 class="font-display font-extrabold text-xl text-white tracking-wide">
                     Acceso Administrativo
@@ -163,9 +163,9 @@
                 <div class="flex items-center justify-between h-20">
                     <!-- Marca & Logo -->
                     <div class="flex items-center gap-3">
-                        <img src="img/productos/sweater-snoopy/Logos/florfondoazul.png" alt="Imagotipo LOYLIZ" class="w-10 h-10 rounded-xl object-contain shadow-sm border border-brand-gold/30">
+                        <img src="img/logos/florfondoazul.png" alt="Imagotipo LOYLIZ" class="w-10 h-10 rounded-xl object-contain shadow-sm border border-brand-gold/30">
                         <div class="flex flex-col">
-                            <img src="img/productos/sweater-snoopy/Logos/BlancoLogo.png" alt="LOYLIZ" class="h-6 w-auto object-contain">
+                            <img src="img/logos/BlancoLogo.png" alt="LOYLIZ" class="h-6 w-auto object-contain">
                             <span class="text-[9px] uppercase tracking-widest text-brand-gold font-bold">Panel Administrativo</span>
                         </div>
                     </div>
@@ -234,11 +234,23 @@
                         Registra nuevas prendas con compresión automática a formato WebP, gestiona imágenes principales y edita especificaciones técnicas en tiempo real.
                     </p>
                 </div>
-                <a href="#formulario-prenda" id="btn-scroll-to-form"
-                   class="shrink-0 px-6 py-3.5 bg-brand-navy text-brand-gold hover:bg-brand-navyDark rounded-2xl text-xs font-bold uppercase tracking-wider transition-all shadow-md flex items-center gap-2 border border-brand-gold/40 hover:scale-[1.02]">
-                    <i data-lucide="plus-circle" class="w-4 h-4 text-brand-gold"></i>
-                    <span>Registrar Nuevo Modelo</span>
-                </a>
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <a href="#seccion-carrusel-hero"
+                       class="px-4 py-3.5 bg-brand-cream/70 text-brand-navy hover:bg-brand-cream rounded-2xl text-xs font-bold uppercase tracking-wider transition-all shadow-xs flex items-center gap-2 border border-brand-gold/40">
+                        <i data-lucide="images" class="w-4 h-4 text-brand-goldHover"></i>
+                        <span>Carrusel Hero</span>
+                    </a>
+                    <a href="#seccion-lineas-produccion"
+                       class="px-4 py-3.5 bg-brand-cream/70 text-brand-navy hover:bg-brand-cream rounded-2xl text-xs font-bold uppercase tracking-wider transition-all shadow-xs flex items-center gap-2 border border-brand-gold/40">
+                        <i data-lucide="layout-grid" class="w-4 h-4 text-brand-goldHover"></i>
+                        <span>Líneas</span>
+                    </a>
+                    <a href="#formulario-prenda" id="btn-scroll-to-form"
+                       class="px-6 py-3.5 bg-brand-navy text-brand-gold hover:bg-brand-navyDark rounded-2xl text-xs font-bold uppercase tracking-wider transition-all shadow-md flex items-center gap-2 border border-brand-gold/40 hover:scale-[1.02]">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-brand-gold"></i>
+                        <span>Registrar Nuevo Modelo</span>
+                    </a>
+                </div>
             </div>
 
             <!-- ============================================================
@@ -527,6 +539,99 @@
                 </div>
             </div>
 
+            <!-- ============================================================
+                 SECCIÓN 3: GESTOR DEL CARRUSEL PRINCIPAL (HERO DE PORTADA)
+                 ============================================================ -->
+            <div id="seccion-carrusel-hero" class="bg-white rounded-3xl border border-gray-200/80 shadow-sm overflow-hidden scroll-mt-28">
+                <!-- Encabezado de la Sección -->
+                <div class="bg-gradient-to-r from-brand-navy to-brand-navyLight p-6 sm:p-8 text-white flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 border-b border-brand-gold/30">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-2xl bg-brand-gold/20 flex items-center justify-center text-brand-gold border border-brand-gold/30 shrink-0">
+                            <i data-lucide="images" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h3 class="font-display font-extrabold text-xl text-white">
+                                    Carrusel Principal (Portada Hero)
+                                </h3>
+                                <span id="hero-slides-count-badge" class="px-2.5 py-0.5 rounded-full bg-brand-gold/20 text-brand-gold text-[10px] font-bold uppercase tracking-wider border border-brand-gold/30">
+                                    Cargando...
+                                </span>
+                            </div>
+                            <p class="text-xs text-gray-300 mt-0.5">
+                                Cambia las fotografías, etiquetas, títulos y orden del carrusel principal sin tocar código. Las fotos se comprimen a WebP automáticamente.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+                        <button id="btn-hero-add-slide" type="button"
+                                class="flex-1 lg:flex-initial px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold uppercase tracking-wider transition flex items-center justify-center gap-2 border border-white/15">
+                            <i data-lucide="plus" class="w-4 h-4 text-brand-gold"></i>
+                            <span>Añadir Diapositiva</span>
+                        </button>
+                        <button id="btn-hero-save" type="button"
+                                class="flex-1 lg:flex-initial px-6 py-2.5 rounded-xl bg-brand-gold hover:bg-brand-goldHover text-brand-navy hover:text-white text-xs font-extrabold uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span id="btn-hero-save-text">Guardar Carrusel</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Contenido Editable de Diapositivas -->
+                <div class="p-6 sm:p-8 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 rounded-2xl bg-[#FAECDA]/40 border border-brand-gold/30 text-xs text-brand-navy">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-brand-goldHover shrink-0"></i>
+                            <span><strong>Formato recomendado:</strong> fotos verticales o 4:5 (ej. 900×1125 px). Al hacer clic en <strong>Guardar Carrusel</strong>, los cambios se publican de inmediato en la portada.</span>
+                        </div>
+                    </div>
+
+                    <div id="hero-slides-list" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <div class="lg:col-span-2 py-10 text-center text-gray-400 text-xs">
+                            <div class="w-7 h-7 mx-auto mb-2 border-2 border-brand-navy border-t-brand-gold rounded-full animate-spin"></div>
+                            <span>Cargando diapositivas del carrusel desde Supabase...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+                 SECCIÓN 4: GESTOR DE LÍNEAS DE CONFECCIÓN (6 TARJETAS PORTADA)
+                 ============================================================ -->
+            <div id="seccion-lineas-produccion" class="bg-white rounded-3xl border border-gray-200/80 shadow-sm overflow-hidden scroll-mt-28">
+                <div class="bg-gradient-to-r from-brand-navy to-brand-navyLight p-6 sm:p-8 text-white flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 border-b border-brand-gold/30">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-2xl bg-brand-gold/20 flex items-center justify-center text-brand-gold border border-brand-gold/30 shrink-0">
+                            <i data-lucide="layout-grid" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-extrabold text-xl text-white">
+                                Líneas de Confección (6 Tarjetas de Portada)
+                            </h3>
+                            <p class="text-xs text-gray-300 mt-0.5">
+                                Actualiza la fotografía, etiqueta, título y descripción de cada línea de producción. Las fotos se comprimen automáticamente a WebP.
+                            </p>
+                        </div>
+                    </div>
+
+                    <button id="btn-rubros-save" type="button"
+                            class="w-full lg:w-auto px-6 py-2.5 rounded-xl bg-brand-gold hover:bg-brand-goldHover text-brand-navy hover:text-white text-xs font-extrabold uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 shrink-0">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Guardar Líneas</span>
+                    </button>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    <div id="rubros-lines-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <div class="md:col-span-2 lg:col-span-3 py-10 text-center text-gray-400 text-xs">
+                            <div class="w-7 h-7 mx-auto mb-2 border-2 border-brand-navy border-t-brand-gold rounded-full animate-spin"></div>
+                            <span>Cargando líneas de confección desde Supabase...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
 
         <!-- Footer del Panel Administrativo -->
@@ -537,6 +642,6 @@
 
     <!-- Scripts de Configuración & Lógica Administrativa -->
     <script src="js/supabase-config.js?v=20261210_03"></script>
-    <script src="js/admin.js?v=20261210_03"></script>
+    <script src="js/admin.js?v=20261217_04"></script>
 </body>
 </html>

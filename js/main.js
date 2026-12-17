@@ -1079,9 +1079,72 @@ window.handleFormSubmit = handleFormSubmit;
 window.renderCatalog = renderCatalog;
 window.renderSkeletonLoading = renderSkeletonLoading;
 
+// Hidratación dinámica de las 6 tarjetas de Líneas de Confección (#rubros) desde Supabase Storage
+function applyRubrosToDom(lines) {
+    if (!Array.isArray(lines)) return;
+    lines.forEach(item => {
+        if (!item || !item.slug) return;
+        const card = document.querySelector(`[data-rubro-card="${item.slug}"]`);
+        if (!card) return;
+        const img = card.querySelector('[data-rubro-img]');
+        const badge = card.querySelector('[data-rubro-badge]');
+        const title = card.querySelector('[data-rubro-title]');
+        const desc = card.querySelector('[data-rubro-desc]');
+
+        if (img && item.image) {
+            img.src = item.image;
+            if (item.title) img.alt = item.title;
+            img.classList.remove('object-cover', 'object-contain', 'object-center', 'object-top', 'bg-[#FAECDA]/40');
+            if (item.fit === 'contain') {
+                img.classList.add('object-contain', 'object-center', 'bg-[#FAECDA]/40');
+            } else if (item.fit === 'cover-top') {
+                img.classList.add('object-cover', 'object-top');
+            } else {
+                img.classList.add('object-cover', 'object-center');
+            }
+        }
+        if (badge && item.badge) badge.textContent = item.badge;
+        if (title && item.title) title.textContent = item.title;
+        if (desc && item.description) desc.textContent = item.description;
+    });
+}
+
+async function initDynamicRubros() {
+    const RUBROS_CACHE_KEY = 'loyliz_cache_rubros_v1';
+    const baseUrl = window.SUPABASE_URL || (window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.url) || '';
+
+    // 1. Pintar caché local inmediatamente si existe
+    try {
+        const cached = localStorage.getItem(RUBROS_CACHE_KEY);
+        if (cached) {
+            const parsed = JSON.parse(cached);
+            if (parsed && Array.isArray(parsed.lines)) {
+                applyRubrosToDom(parsed.lines);
+            }
+        }
+    } catch {}
+
+    // 2. Consultar siempre rubros/lines.json en Supabase Storage (stale-while-revalidate)
+    if (!baseUrl) return;
+    const configUrl = `${baseUrl.replace(/\/+$/, '')}/storage/v1/object/public/catalogo-loyliz/rubros/lines.json?t=${Date.now()}`;
+    try {
+        const res = await fetch(configUrl, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const lines = Array.isArray(data) ? data : (data && Array.isArray(data.lines) ? data.lines : []);
+        if (lines.length > 0) {
+            applyRubrosToDom(lines);
+            try {
+                localStorage.setItem(RUBROS_CACHE_KEY, JSON.stringify({ timestamp: Date.now(), lines }));
+            } catch {}
+        }
+    } catch {}
+}
+
 // Inicialización al cargar el DOM
 document.addEventListener('DOMContentLoaded', () => {
     initDynamicCatalog();
+    initDynamicRubros();
     initScrollReveal();
     initAnimatedCounters();
     initModalTextileZoom();

@@ -1,6 +1,6 @@
 # Estado del Proyecto & Bitácora Multi-Equipo (Handoff)
 
-> **Última actualización:** 2026-12-10  
+> **Última actualización:** 2026-12-17  
 > **Rama activa:** `main`  
 > **Propósito:** Mantener el hilo exacto del proyecto al cambiar entre equipos (oficina, casa, laptop).
 
@@ -28,7 +28,20 @@ npx http-server -p 8080 -c-1
 
 ---
 
-## 2. Completado recientemente (2026-12-10)
+## 2. Completado recientemente (2026-12-17)
+
+### A. Gestor en Vivo del Carrusel Hero (`admin.html`, `js/admin.js`, `js/hero-carousel.js`)
+- **Sin migraciones SQL:** Configuración guardada en `catalogo-loyliz/hero/slides.json` dentro de Supabase Storage.
+- **En `admin.html` / `js/admin.js`:** Nueva sección **Carrusel Principal (Portada Hero)** con vista previa en vivo, subida de fotos con compresión automática a WebP, edición de etiqueta/título/subtítulo, reordenamiento (`↑`/`↓`), activar/ocultar, añadir diapositivas y limpieza de fotos antiguas en Storage.
+- **En `index.html` / `js/hero-carousel.js`:** Carga con caché `localStorage` + actualización en segundo plano (*stale-while-revalidate*) para reflejar cambios del admin de inmediato con F5.
+
+### B. Gestor de Líneas de Confección (`index.html`, `admin.html`, `js/admin.js`, `js/main.js`)
+- **6 Tarjetas de Portada (`#rubros`) editables desde `admin.html`:** Guardadas en `catalogo-loyliz/rubros/lines.json` con subida de fotos WebP, edición de etiqueta/título/descripción y selector de **Encuadre de foto** (`Llenar Centro`, `Llenar Arriba` y `Completa Sin Recortar`) + vista previa `aspect-[3/2]` fiel a la portada.
+- **Rutas de logos en `admin.html`:** Corregidas a `img/logos/`.
+
+---
+
+## 3. Completado anteriormente (2026-12-10)
 
 ### A. Pack Visual Premium (`index.html`, `css/styles.css`, `js/main.js`, `js/hero-carousel.js`)
 - **Tipografía editorial:** Se añadió *Cormorant Garamond* en cursiva (`.editorial-accent`) combinada con *Montserrat* y *Open Sans*, más separadores editoriales con estrella `✦`.
@@ -61,22 +74,22 @@ npx http-server -p 8080 -c-1
 
 ---
 
-## 3. Pendientes sugeridos para la próxima sesión (desde casa)
+## 4. Pendientes sugeridos para la próxima sesión
 
-1. **Publicar el Sweater Hoodie Hello Kitty con variantes de color en `admin.html`:**
-   - Subir las 4 fotos **Fucsia** (asignar color `Fucsia` `#C91B62`) y las 4 fotos **Blanco Puro** desde `img/productos/sweater-hello-kitty-blanco/` (asignar botón rápido `Blanco Puro` `#F8FAFC`).
+1. **Terminar de cargar fotografías reales de taller desde `admin.html`:**
+   - Completar las fotos del **Carrusel Hero** y de las **6 Líneas de Confección** (ahora editables directamente desde el panel sin tocar código).
+   - Reemplazar las fotos de stock en `#calidad` si se requiere.
+2. **Publicar el Sweater Hoodie Hello Kitty con variantes de color en `admin.html`:**
+   - Subir las 4 fotos **Fucsia** (`#C91B62`) y las 4 fotos **Blanco Puro** desde `img/productos/sweater-hello-kitty-blanco/` (`#F8FAFC`).
    - Verificar las bolitas de color en `index.html` (tarjeta + modal + WhatsApp).
-   - *(Opcional)* Corregir también el brazo izquierdo de la foto frontal **Fucsia** original para que muestre Hello Kitty con la fresa igual que la blanca.
-2. **Limpiar registros de prueba en Supabase (`admin.html`):**
-   - Eliminar o editar los modelos de prueba actuales (`xzc` / `LLZ-KID-58`, `mod` / `LLZ-BAS-29`) y reemplazar la foto del `Conjunto Quirúrgico Ergofit Pro` (`LLZ-MED-01`) por su fotografía real.
-3. **Fotografías reales de taller para Hero y secciones estáticas:**
-   - Reemplazar las fotos de stock en `js/hero-carousel.js`, `#rubros` y `#calidad` por fotografías reales de prendas confeccionadas por LOYLIZ.
+3. **Limpiar registros de prueba en Supabase (`admin.html`):**
+   - Eliminar o editar modelos de prueba si aún quedan y verificar los productos activos.
 4. **Limpieza opcional del repositorio:**
-   - Revisar y eliminar la carpeta duplicada `img/productos/sweater-snoopy/Logos/` (ya no está referenciada desde `index.html`; los logos oficiales viven en `img/logos/`).
+   - Revisar y eliminar la carpeta duplicada `img/productos/sweater-snoopy/Logos/` (ya no está referenciada; los logos oficiales viven en `img/logos/`).
 
 ---
 
-## 4. Checklist al terminar cada sesión
+## 5. Checklist al terminar cada sesión
 
 - [ ] Probar cambios en `http://localhost:8080/` y `http://localhost:8080/admin.html`.
 - [ ] Actualizar `?v=YYYYMMDD_NN` si se editaron JS/CSS.

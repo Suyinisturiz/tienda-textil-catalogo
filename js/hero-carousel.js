@@ -22,11 +22,17 @@
     const DEFAULT_HERO_FALLBACK = 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=900&q=80';
 
     // ========================================================================
-    // 1. CONFIGURACIÓN EDITABLE DE DIAPOSITIVAS (HERO_SLIDES)
+    // 1. CONFIGURACIÓN DE RESPALDO Y CONEXIÓN SUPABASE STORAGE (HERO_SLIDES)
     // ========================================================================
-    // Nota: Cuando subas fotografías propias del taller (ej. 'img/hero-1.jpg'),
-    // reemplaza el valor de 'image' por la ruta local correspondiente.
-    const HERO_SLIDES = [
+    // Las diapositivas se administran en vivo desde admin.html y se guardan en
+    // el bucket público 'catalogo-loyliz' en la ruta 'hero/slides.json'.
+    // Si aún no hay configuración guardada o falla la red, se usa este respaldo.
+    const HERO_STORAGE_BUCKET = 'catalogo-loyliz';
+    const HERO_CONFIG_PATH = 'hero/slides.json';
+    const HERO_CACHE_KEY = 'loyliz_cache_hero_slides_v1';
+    const HERO_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutos
+
+    const DEFAULT_HERO_SLIDES = [
         {
             // Diapositiva 1: Sanitaria & Quirúrgica
             image: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=900&q=80',
@@ -65,6 +71,81 @@
         }
     ];
 
+    // Diapositivas activas en tiempo de ejecución
+    let activeSlides = DEFAULT_HERO_SLIDES.slice();
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function normalizeSlidesList(rawSlides) {
+        if (!Array.isArray(rawSlides)) return [];
+        return rawSlides
+            .filter(s => s && typeof s === 'object' && s.active !== false && String(s.image || '').trim())
+            .map((s, idx) => ({
+                image: String(s.image).trim(),
+                fallback: String(s.fallback || DEFAULT_HERO_FALLBACK).trim(),
+                alt: String(s.alt || s.title || `LOYLIZ - Diapositiva ${idx + 1}`).trim(),
+                tag: String(s.tag || 'LOYLIZ · COLECCIÓN').trim(),
+                title: String(s.title || 'Confección Premium LOYLIZ').trim(),
+                subtitle: String(s.subtitle || '').trim()
+            }));
+    }
+
+    function readCachedSlides() {
+        try {
+            const raw = localStorage.getItem(HERO_CACHE_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || !Array.isArray(parsed.slides) || !parsed.timestamp) return null;
+            if (Date.now() - parsed.timestamp > HERO_CACHE_TTL_MS) {
+                localStorage.removeItem(HERO_CACHE_KEY);
+                return null;
+            }
+            const normalized = normalizeSlidesList(parsed.slides);
+            return normalized.length > 0 ? normalized : null;
+        } catch {
+            return null;
+        }
+    }
+
+    function writeCachedSlides(slides) {
+        try {
+            localStorage.setItem(HERO_CACHE_KEY, JSON.stringify({
+                timestamp: Date.now(),
+                slides: slides
+            }));
+        } catch {
+            // Ignorar si localStorage no está disponible
+        }
+    }
+
+    async function fetchRemoteHeroSlides() {
+        const baseUrl = (typeof window !== 'undefined' && (window.SUPABASE_URL || (window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.url))) || '';
+        if (!baseUrl) return null;
+
+        const cleanBase = baseUrl.replace(/\/+$/, '');
+        const configUrl = `${cleanBase}/storage/v1/object/public/${HERO_STORAGE_BUCKET}/${HERO_CONFIG_PATH}?t=${Date.now()}`;
+
+        try {
+            const response = await fetch(configUrl, { cache: 'no-store' });
+            if (!response.ok) return null;
+            const data = await response.json();
+            const rawList = Array.isArray(data) ? data : (data && Array.isArray(data.slides) ? data.slides : []);
+            const normalized = normalizeSlidesList(rawList);
+            if (normalized.length === 0) return null;
+            writeCachedSlides(normalized);
+            return normalized;
+        } catch {
+            return null;
+        }
+    }
+
     // Constantes de temporización y transición
     const AUTOPLAY_INTERVAL_MS = 4500;
     const SWIPE_THRESHOLD_PX = 40;
@@ -99,7 +180,7 @@
         slidesTrack.innerHTML = '';
         slideElements = [];
 
-        HERO_SLIDES.forEach((slide, idx) => {
+        activeSlides.forEach((slide, idx) => {
             const isFirst = idx === 0;
             const slideEl = document.createElement('div');
             slideEl.className = `hero-slide absolute inset-0 w-full h-full transition-opacity duration-700 ease-in-out ${
@@ -107,19 +188,23 @@
             }`;
             slideEl.setAttribute('role', 'group');
             slideEl.setAttribute('aria-roledescription', 'diapositiva');
-            slideEl.setAttribute('aria-label', `${idx + 1} de ${HERO_SLIDES.length}: ${slide.title}`);
+            slideEl.setAttribute('aria-label', `${idx + 1} de ${activeSlides.length}: ${slide.title}`);
             slideEl.setAttribute('aria-hidden', isFirst ? 'false' : 'true');
             slideEl.dataset.index = idx;
 
             // Escapar comillas en el fallback para el atributo onerror
-            const fallbackUrl = slide.fallback || DEFAULT_HERO_FALLBACK;
-            const primaryUrl = slide.image || fallbackUrl;
+            const fallbackUrl = escapeHtml(slide.fallback || DEFAULT_HERO_FALLBACK);
+            const primaryUrl = escapeHtml(slide.image || fallbackUrl);
+            const safeAlt = escapeHtml(slide.alt);
+            const safeTag = escapeHtml(slide.tag);
+            const safeTitle = escapeHtml(slide.title);
+            const safeSubtitle = escapeHtml(slide.subtitle);
 
             slideEl.innerHTML = `
                 <!-- Fotografía con efecto de escala suave -->
                 <img src="${primaryUrl}" 
                      onerror="this.onerror=null; this.src='${fallbackUrl}';"
-                     alt="${slide.alt}" 
+                     alt="${safeAlt}" 
                      loading="${isFirst ? 'eager' : 'lazy'}" 
                      ${isFirst ? 'fetchpriority="high"' : ''}
                      class="hero-slide-img w-full h-full object-cover object-center transform transition-transform duration-1000 ease-out ${
@@ -133,15 +218,15 @@
                 <div class="hero-slide-caption absolute bottom-0 inset-x-0 p-6 sm:p-8 pb-24 sm:pb-20 text-white z-10 flex flex-col justify-end transition-all duration-500 transform ${
                     isFirst ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
                 }">
-                    <span class="inline-block self-start px-2.5 py-1 bg-brand-gold text-brand-navy font-bold text-[10px] sm:text-xs uppercase tracking-wider rounded-md mb-2 shadow-xs">
-                        ${slide.tag}
-                    </span>
+                    ${safeTag ? `<span class="inline-block self-start px-2.5 py-1 bg-brand-gold text-brand-navy font-bold text-[10px] sm:text-xs uppercase tracking-wider rounded-md mb-2 shadow-xs">
+                        ${safeTag}
+                    </span>` : ''}
                     <h3 class="text-xl sm:text-2xl font-display font-extrabold text-white leading-tight">
-                        ${slide.title}
+                        ${safeTitle}
                     </h3>
-                    <p class="text-xs sm:text-sm text-gray-200 mt-1.5 max-w-md font-normal leading-relaxed">
-                        ${slide.subtitle}
-                    </p>
+                    ${safeSubtitle ? `<p class="text-xs sm:text-sm text-gray-200 mt-1.5 max-w-md font-normal leading-relaxed">
+                        ${safeSubtitle}
+                    </p>` : ''}
                 </div>
             `;
 
@@ -159,7 +244,7 @@
         dotsContainer.innerHTML = '';
         dotElements = [];
 
-        HERO_SLIDES.forEach((slide, idx) => {
+        activeSlides.forEach((slide, idx) => {
             const isFirst = idx === 0;
             const dot = document.createElement('button');
             dot.type = 'button';
@@ -168,7 +253,7 @@
             }`;
             dot.setAttribute('role', 'tab');
             dot.setAttribute('aria-selected', isFirst ? 'true' : 'false');
-            dot.setAttribute('aria-label', `Ir a diapositiva ${idx + 1} de ${HERO_SLIDES.length}: ${slide.title}`);
+            dot.setAttribute('aria-label', `Ir a diapositiva ${idx + 1} de ${activeSlides.length}: ${slide.title}`);
             dot.dataset.index = idx;
 
             dot.addEventListener('click', () => {
@@ -186,9 +271,10 @@
      * @param {number} targetIndex - Índice destino (0 a HERO_SLIDES.length - 1)
      */
     function goToSlide(targetIndex) {
+        if (activeSlides.length === 0) return;
         if (targetIndex < 0) {
-            targetIndex = HERO_SLIDES.length - 1;
-        } else if (targetIndex >= HERO_SLIDES.length) {
+            targetIndex = activeSlides.length - 1;
+        } else if (targetIndex >= activeSlides.length) {
             targetIndex = 0;
         }
 
@@ -412,7 +498,7 @@
     /**
      * Inicialización del carrusel una vez disponible el DOM.
      */
-    function initHeroCarousel() {
+    async function initHeroCarousel() {
         carouselContainer = document.getElementById('hero-carousel');
         if (!carouselContainer) return;
 
@@ -422,6 +508,13 @@
         dotsContainer = document.getElementById('hero-carousel-dots');
         progressBar = document.getElementById('hero-carousel-progress');
 
+        // 1. Usar caché de sesión si existe (carga instantánea), si no usar respaldo
+        const cachedSlides = readCachedSlides();
+        if (cachedSlides && cachedSlides.length > 0) {
+            activeSlides = cachedSlides;
+        }
+
+        currentIndex = 0;
         renderSlides();
         renderDots();
         setupEventListeners();
@@ -433,6 +526,21 @@
 
         // Iniciar reproducción automática
         startAutoplay();
+
+        // 2. Consultar siempre la configuración remota en Supabase Storage (stale-while-revalidate)
+        // para reflejar cambios del admin de inmediato aunque exista caché de otra pestaña
+        const remoteSlides = await fetchRemoteHeroSlides();
+        if (remoteSlides && remoteSlides.length > 0) {
+            const prevSignature = JSON.stringify(activeSlides.map(s => [s.image, s.tag, s.title, s.subtitle]));
+            const nextSignature = JSON.stringify(remoteSlides.map(s => [s.image, s.tag, s.title, s.subtitle]));
+            if (prevSignature !== nextSignature) {
+                activeSlides = remoteSlides;
+                currentIndex = 0;
+                renderSlides();
+                renderDots();
+                restartAutoplay();
+            }
+        }
     }
 
     if (document.readyState === 'loading') {
