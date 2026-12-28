@@ -20,11 +20,11 @@
 
     // Constantes de configuración de caché
     const CACHE_KEYS = {
-        CATEGORIAS: 'loyliz_cache_categorias_v2',
-        PRODUCTOS: 'loyliz_cache_productos_v2',
+        CATEGORIAS: 'loyliz_cache_categorias_v3',
+        PRODUCTOS: 'loyliz_cache_productos_v3',
         BUST_TS: 'loyliz_cache_bust_ts'
     };
-    const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutos de tiempo de vida (TTL)
+    const CACHE_TTL_MS = 45 * 1000; // 45 segundos de TTL para reflejar cambios del admin rápidamente en cualquier dispositivo
 
     /**
      * Marcador de posición (Placeholder) elegante en SVG para prendas sin fotografía aún.
@@ -627,6 +627,16 @@
                         if (legacyUrls.length > 0) {
                             spinGroups = [{ id: '360', label: '360°', urls: legacyUrls }];
                         }
+                    }
+
+                    if (spinGroups.length > 1) {
+                        const hasCamisa = spinGroups.some(g => /camisa|filipina|blusa/i.test(g.label));
+                        spinGroups = spinGroups.map(g => {
+                            if (hasCamisa && (g.label === '360°' || g.id === '360')) {
+                                return { ...g, id: 'pantalon', label: 'Pantalón' };
+                            }
+                            return g;
+                        });
                     }
 
                     const spinSet = new Set();

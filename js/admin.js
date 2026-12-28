@@ -20,8 +20,8 @@
     const HERO_CONFIG_PATH = 'hero/slides.json';
     const RUBROS_CONFIG_PATH = 'rubros/lines.json';
     const CACHE_KEYS = {
-        CATEGORIAS: 'loyliz_cache_categorias_v2',
-        PRODUCTOS: 'loyliz_cache_productos_v2',
+        CATEGORIAS: 'loyliz_cache_categorias_v3',
+        PRODUCTOS: 'loyliz_cache_productos_v3',
         HERO_SLIDES: 'loyliz_cache_hero_slides_v1',
         RUBROS: 'loyliz_cache_rubros_v1',
         BUST_TS: 'loyliz_cache_bust_ts'
@@ -1536,6 +1536,14 @@
         `;
 
         try {
+            // Conservar variantes_color existentes durante la subida de fotos para evitar estados intermedios sin colores
+            const prevProd = isEditingMode && editingProductId
+                ? productsList.find(p => String(p.id) === String(editingProductId))
+                : null;
+            const prevSpecs = (prevProd && prevProd.especificaciones && typeof prevProd.especificaciones === 'object')
+                ? prevProd.especificaciones
+                : {};
+
             // Empaquetar genero, colores y uso_recomendado junto a las especificaciones clave-valor
             const customSpecs = getSpecsObject();
             const especificaciones = {
@@ -1544,6 +1552,12 @@
                 colores: colores,
                 uso_recomendado: uso
             };
+            if (Array.isArray(prevSpecs.variantes_color)) {
+                especificaciones.variantes_color = prevSpecs.variantes_color;
+            }
+            if (Array.isArray(prevSpecs.spin_360)) {
+                especificaciones.spin_360 = prevSpecs.spin_360;
+            }
 
             // Payload alineado 100% con las columnas de public.productos
             const productPayload = {
