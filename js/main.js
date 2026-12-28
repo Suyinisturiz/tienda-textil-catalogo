@@ -639,6 +639,11 @@ function openProductModal(id) {
         return variant.imageUrl ? [variant.imageUrl] : allImgs;
     }
 
+    // Índice de la vista actual (0 = portada, 1 = segunda vista/pantalón, etc.)
+    // Se conserva al cambiar de color para que el usuario permanezca en la misma prenda/ángulo
+    const initialThumbs = initialVariant ? getVariantImages(initialVariant) : allImgs;
+    let activeViewIndex = Math.max(0, initialThumbs.indexOf(initialImgUrl));
+
     // Renderizar tira de miniaturas filtrada al color activo (o galería completa si no hay variantes)
     function renderModalThumbnails(imgsToShow, activeSrc) {
         if (!galleryContainer) return;
@@ -660,6 +665,7 @@ function openProductModal(id) {
                 thumb.innerHTML = `<img src="${imgSrc}" alt="${nombre} vista ${idx + 1}" onerror="this.onerror=null; this.src='${fallbackPlaceholder}';" class="w-full h-full object-cover object-top">`;
 
                 thumb.addEventListener('click', () => {
+                    activeViewIndex = idx;
                     switchModalImage(imgSrc, `${nombre} vista ${idx + 1}`);
                 });
 
@@ -698,8 +704,13 @@ function openProductModal(id) {
                     });
 
                     const variantImgs = getVariantImages(variant);
-                    switchModalImage(variant.imageUrl, `${nombre} - ${variant.nombre}`);
-                    renderModalThumbnails(variantImgs, variant.imageUrl);
+                    const targetIdx = variantImgs.length > 0
+                        ? Math.min(activeViewIndex, variantImgs.length - 1)
+                        : 0;
+                    const targetImg = variantImgs[targetIdx] || variant.imageUrl;
+
+                    switchModalImage(targetImg, `${nombre} - ${variant.nombre}`);
+                    renderModalThumbnails(variantImgs, targetImg);
                     updateModalWhatsappLink();
                 });
 
@@ -711,7 +722,6 @@ function openProductModal(id) {
     }
 
     // Renderizar miniaturas iniciales: solo las vistas del color inicial (o todas si no hay variantes)
-    const initialThumbs = initialVariant ? getVariantImages(initialVariant) : allImgs;
     renderModalThumbnails(initialThumbs, initialImgUrl);
 
     // Deep-Link Dinámico de Cotización hacia WhatsApp oficial
