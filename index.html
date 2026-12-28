@@ -38,7 +38,7 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="css/styles.css?v=20261210_03">
+    <link rel="stylesheet" href="css/styles.css?v=20261228_01">
 </head>
 <body class="bg-white text-gray-800 font-sans antialiased overflow-x-hidden selection:bg-brand-gold selection:text-brand-navy">
 
@@ -853,6 +853,13 @@
                     <img id="modal-image" src="" alt="" class="w-full h-full object-cover object-top">
                     <span id="modal-rubro" class="absolute top-4 left-4 px-3 py-1 bg-brand-navy/90 backdrop-blur-sm text-brand-gold text-xs font-bold rounded-full uppercase tracking-wider shadow-sm z-10 pointer-events-none"></span>
 
+                    <!-- Botón para ver la pieza completa de arriba a abajo sin recorte -->
+                    <button id="modal-fit-toggle" type="button" aria-pressed="false" title="Ver prenda completa sin recorte"
+                            class="hidden absolute bottom-3.5 left-3.5 z-10 px-3 py-1.5 rounded-full bg-white/95 hover:bg-brand-navy hover:text-white backdrop-blur-md text-brand-navy text-[11px] font-bold flex items-center gap-1.5 border border-brand-gold/50 shadow-md transition-all duration-200 cursor-pointer">
+                        <i id="modal-fit-toggle-icon" data-lucide="maximize-2" class="w-3.5 h-3.5 text-brand-goldHover"></i>
+                        <span id="modal-fit-toggle-label">Ver completa</span>
+                    </button>
+
                     <!-- Indicador de Lupa Textil -->
                     <div id="modal-zoom-hint" class="hidden absolute bottom-3.5 right-3.5 z-10 px-3 py-1.5 rounded-full bg-brand-navy/85 backdrop-blur-md text-white text-[11px] font-semibold flex items-center gap-1.5 border border-brand-gold/40 shadow-md transition-all duration-300 pointer-events-none">
                         <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-brand-gold"></i>
@@ -1138,7 +1145,7 @@
     <!-- Scripts: Configuración Supabase, Servicio de Catálogo, Carrusel Hero y Lógica LOYLIZ -->
     <script src="js/supabase-config.js?v=20261210_03"></script>
     <script src="js/catalog-service.js?v=20261210_03"></script>
-    <script src="js/main.js?v=20261228_04"></script>
+    <script src="js/main.js?v=20261228_05"></script>
     <script src="js/hero-carousel.js?v=20261217_02"></script>
     <script>
         // Init Lucide Icons

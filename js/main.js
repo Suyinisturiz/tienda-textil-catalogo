@@ -555,14 +555,22 @@ function openProductModal(id) {
     modalHasRealPhotos = hasRealPhotos;
 
     const emptyBadge = document.getElementById('modal-empty-photos-badge');
+    const fitToggleBtn = document.getElementById('modal-fit-toggle');
     if (emptyBadge) {
         emptyBadge.classList.toggle('hidden', hasRealPhotos);
     }
     if (imgContainer) {
         imgContainer.classList.toggle('zoom-enabled', hasRealPhotos);
+        imgContainer.classList.remove('is-full-fit');
     }
     if (zoomHint) {
         zoomHint.classList.toggle('hidden', !hasRealPhotos);
+    }
+    if (fitToggleBtn) {
+        fitToggleBtn.classList.toggle('hidden', !hasRealPhotos);
+        fitToggleBtn.setAttribute('aria-pressed', 'false');
+        const fitLabel = document.getElementById('modal-fit-toggle-label');
+        if (fitLabel) fitLabel.textContent = 'Ver completa';
     }
 
     // Determinar imagen inicial (respetando el color elegido previamente en la tarjeta, si existe)
@@ -878,8 +886,32 @@ function initModalTextileZoom() {
         modalImage.style.transformOrigin = `${pctX.toFixed(1)}% ${pctY.toFixed(1)}%`;
     }
 
+    const fitToggleBtn = document.getElementById('modal-fit-toggle');
+    if (fitToggleBtn) {
+        fitToggleBtn.addEventListener('mouseenter', () => {
+            resetModalZoom();
+        });
+        fitToggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            resetModalZoom();
+            const isFull = imgContainer.classList.toggle('is-full-fit');
+            fitToggleBtn.setAttribute('aria-pressed', isFull ? 'true' : 'false');
+            const fitLabel = document.getElementById('modal-fit-toggle-label');
+            const fitIcon = document.getElementById('modal-fit-toggle-icon');
+            if (fitLabel) fitLabel.textContent = isFull ? 'Llenar marco' : 'Ver completa';
+            if (fitIcon) {
+                fitIcon.setAttribute('data-lucide', isFull ? 'minimize-2' : 'maximize-2');
+                if (window.lucide) lucide.createIcons();
+            }
+        });
+    }
+
     imgContainer.addEventListener('mousemove', (e) => {
         if (!modalHasRealPhotos || isCoarsePointer()) return;
+        if (fitToggleBtn && fitToggleBtn.contains(e.target)) {
+            resetModalZoom();
+            return;
+        }
         updateOrigin(e.clientX, e.clientY);
         imgContainer.classList.add('is-zooming');
     });
