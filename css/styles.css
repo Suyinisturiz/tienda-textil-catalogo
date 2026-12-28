@@ -470,26 +470,6 @@
     transform: translateY(6px);
 }
 
-/* Modo vista completa (de arriba a abajo sin recorte) */
-#modal-image-container.is-full-fit {
-    background-color: #f5efe8;
-}
-
-#modal-image-container.is-full-fit #modal-image {
-    object-fit: contain;
-    object-position: center;
-}
-
-#modal-image-container.is-full-fit #modal-fit-toggle {
-    background-color: #152942;
-    color: #ffffff;
-    border-color: rgba(212, 140, 149, 0.7);
-}
-
-#modal-image-container.is-full-fit #modal-fit-toggle #modal-fit-toggle-icon {
-    color: #D48C95;
-}
-
 /* Chips interactivos de tallas en el modal */
 .size-pill {
     padding: 0.4rem 0.85rem;
