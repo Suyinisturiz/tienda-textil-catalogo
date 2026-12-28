@@ -731,8 +731,8 @@ function openProductModal(id) {
             galleryContainer.querySelectorAll('button[data-img-src]').forEach(btn => {
                 const active = btn.dataset.imgSrc === targetSrc;
                 btn.className = active
-                    ? 'w-14 h-14 rounded-xl overflow-hidden border-2 border-[#D48C95] ring-2 ring-[#D48C95]/40 shadow-sm opacity-100 transition-all shrink-0 cursor-pointer'
-                    : 'w-14 h-14 rounded-xl overflow-hidden border-2 border-gray-200 hover:border-brand-navy opacity-70 hover:opacity-100 transition-all shrink-0 cursor-pointer';
+                    ? 'w-11 h-11 md:w-14 md:h-14 rounded-xl overflow-hidden border-2 border-[#D48C95] ring-2 ring-[#D48C95]/40 shadow-sm opacity-100 transition-all shrink-0 cursor-pointer'
+                    : 'w-11 h-11 md:w-14 md:h-14 rounded-xl overflow-hidden border-2 border-gray-200 hover:border-brand-navy opacity-70 hover:opacity-100 transition-all shrink-0 cursor-pointer';
             });
         }
     }
@@ -808,8 +808,8 @@ function openProductModal(id) {
                 thumb.setAttribute('role', 'tab');
                 thumb.setAttribute('aria-label', `Ver vista ${idx + 1} de ${nombre}`);
                 thumb.className = isActiveThumb
-                    ? 'w-14 h-14 rounded-xl overflow-hidden border-2 border-[#D48C95] ring-2 ring-[#D48C95]/40 shadow-sm opacity-100 transition-all shrink-0 cursor-pointer'
-                    : 'w-14 h-14 rounded-xl overflow-hidden border-2 border-gray-200 hover:border-brand-navy opacity-70 hover:opacity-100 transition-all shrink-0 cursor-pointer';
+                    ? 'w-11 h-11 md:w-14 md:h-14 rounded-xl overflow-hidden border-2 border-[#D48C95] ring-2 ring-[#D48C95]/40 shadow-sm opacity-100 transition-all shrink-0 cursor-pointer'
+                    : 'w-11 h-11 md:w-14 md:h-14 rounded-xl overflow-hidden border-2 border-gray-200 hover:border-brand-navy opacity-70 hover:opacity-100 transition-all shrink-0 cursor-pointer';
                 thumb.innerHTML = `<img src="${imgSrc}" alt="${nombre} vista ${idx + 1}" onerror="this.onerror=null; this.src='${fallbackPlaceholder}';" class="w-full h-full object-cover object-top">`;
 
                 thumb.addEventListener('click', () => {
@@ -832,8 +832,8 @@ function openProductModal(id) {
                 spinThumb.setAttribute('aria-label', `Ver vista giratoria 360° de ${group.label} (${nombre})`);
                 spinThumb.title = `${group.label} · Vista giratoria 360°`;
                 spinThumb.className = isActiveGroup
-                    ? 'relative w-14 h-14 rounded-xl overflow-hidden border-2 border-[#D48C95] ring-2 ring-[#D48C95]/40 shadow-sm opacity-100 transition-all shrink-0 cursor-pointer'
-                    : 'relative w-14 h-14 rounded-xl overflow-hidden border-2 border-gray-200 hover:border-brand-navy opacity-80 hover:opacity-100 transition-all shrink-0 cursor-pointer';
+                    ? 'relative w-11 h-11 md:w-14 md:h-14 rounded-xl overflow-hidden border-2 border-[#D48C95] ring-2 ring-[#D48C95]/40 shadow-sm opacity-100 transition-all shrink-0 cursor-pointer'
+                    : 'relative w-11 h-11 md:w-14 md:h-14 rounded-xl overflow-hidden border-2 border-gray-200 hover:border-brand-navy opacity-80 hover:opacity-100 transition-all shrink-0 cursor-pointer';
                 spinThumb.innerHTML = `
                     <img src="${group.urls[0]}" alt="${nombre} ${group.label} 360°" onerror="this.onerror=null; this.src='${fallbackPlaceholder}';" class="w-full h-full object-cover object-top">
                     <span class="absolute inset-x-0 bottom-0 bg-brand-navy/90 text-brand-gold text-[8.5px] font-extrabold tracking-tight text-center py-0.5 leading-none truncate px-0.5">
