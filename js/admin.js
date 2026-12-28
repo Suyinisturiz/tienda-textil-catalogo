@@ -1201,6 +1201,18 @@
         );
         showToast(`Comprimiendo ${files.length} imagen(es) a WebP...`, 'info', 2500);
 
+        // Construir mapa de colores ya presentes en la prenda para auto-asignar si el nombre del archivo coincide (ej. verde-oliva)
+        const normalizeSlug = (str) => String(str || '')
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        const existingColors = [];
+        stagedImages.forEach(si => {
+            const cn = (si.colorName || '').trim();
+            if (cn && !existingColors.some(ec => ec.slug === normalizeSlug(cn))) {
+                existingColors.push({ slug: normalizeSlug(cn), name: cn, hex: si.colorHex || '#152942' });
+            }
+        });
+
         for (const file of files) {
             if (!file.type.startsWith('image/')) continue;
 
@@ -1208,6 +1220,8 @@
                 const compressed = await compressImageToWebP(file);
                 const isFirst = stagedImages.length === 0;
                 const autoSpin360 = /(\b360\b|\d{3}deg)/i.test(file.name);
+                const fileSlug = normalizeSlug(file.name);
+                const matchedExistingColor = existingColors.find(ec => ec.slug && fileSlug.includes(ec.slug));
 
                 stagedImages.push({
                     id: `new-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
@@ -1218,8 +1232,8 @@
                     originalSize: compressed.originalSize,
                     compressedSize: compressed.compressedSize,
                     isPrincipal: isFirst,
-                    colorName: '',
-                    colorHex: '#152942',
+                    colorName: matchedExistingColor ? matchedExistingColor.name : '',
+                    colorHex: matchedExistingColor ? matchedExistingColor.hex : '#152942',
                     isSpin360: autoSpin360
                 });
             } catch (err) {
@@ -1398,7 +1412,9 @@
                     if (tIdx !== idx && !(targetItem.colorName || '').trim()) {
                         targetItem.colorName = srcName;
                         targetItem.colorHex = img.colorHex || '#152942';
-                        targetItem.isSpin360 = Boolean(img.isSpin360);
+                        if (img.isSpin360) {
+                            targetItem.isSpin360 = true;
+                        }
                         updatedCount++;
                     }
                 });
