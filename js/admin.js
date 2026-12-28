@@ -20,10 +20,11 @@
     const HERO_CONFIG_PATH = 'hero/slides.json';
     const RUBROS_CONFIG_PATH = 'rubros/lines.json';
     const CACHE_KEYS = {
-        CATEGORIAS: 'loyliz_cache_categorias_v1',
-        PRODUCTOS: 'loyliz_cache_productos_v1',
+        CATEGORIAS: 'loyliz_cache_categorias_v2',
+        PRODUCTOS: 'loyliz_cache_productos_v2',
         HERO_SLIDES: 'loyliz_cache_hero_slides_v1',
-        RUBROS: 'loyliz_cache_rubros_v1'
+        RUBROS: 'loyliz_cache_rubros_v1',
+        BUST_TS: 'loyliz_cache_bust_ts'
     };
     const DEFAULT_RUBROS_LINES = [
         {
@@ -1746,7 +1747,8 @@
             sessionStorage.removeItem(CACHE_KEYS.HERO_SLIDES);
             localStorage.removeItem(CACHE_KEYS.HERO_SLIDES);
             localStorage.removeItem(CACHE_KEYS.RUBROS);
-            console.info('[LOYLIZ Admin] Caché pública limpiada exitosamente.');
+            localStorage.setItem(CACHE_KEYS.BUST_TS, String(Date.now()));
+            console.info('[LOYLIZ Admin] Caché pública limpiada exitosamente en todas las pestañas.');
         } catch (e) {
             console.warn('[LOYLIZ Admin] No se pudo limpiar el almacenamiento local:', e);
         }

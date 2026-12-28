@@ -20,8 +20,9 @@
 
     // Constantes de configuración de caché
     const CACHE_KEYS = {
-        CATEGORIAS: 'loyliz_cache_categorias_v1',
-        PRODUCTOS: 'loyliz_cache_productos_v1'
+        CATEGORIAS: 'loyliz_cache_categorias_v2',
+        PRODUCTOS: 'loyliz_cache_productos_v2',
+        BUST_TS: 'loyliz_cache_bust_ts'
     };
     const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutos de tiempo de vida (TTL)
 
@@ -397,8 +398,12 @@
             const raw = sessionStorage.getItem(key);
             if (!raw) return null;
             const parsed = JSON.parse(raw);
-            const age = Date.now() - (parsed.timestamp || 0);
-            if (age > CACHE_TTL_MS) {
+            const entryTs = parsed.timestamp || 0;
+            const bustTs = (typeof localStorage !== 'undefined')
+                ? Number(localStorage.getItem(CACHE_KEYS.BUST_TS) || 0)
+                : 0;
+            const age = Date.now() - entryTs;
+            if (age > CACHE_TTL_MS || (bustTs && entryTs < bustTs)) {
                 sessionStorage.removeItem(key);
                 return null;
             }
