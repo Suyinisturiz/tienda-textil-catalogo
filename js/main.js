@@ -15,6 +15,16 @@ let currentModalMeta = { nombre: '', referencia: '' };
 let selectedModalSize = null;
 let selectedModalColor = null;
 let modalHasRealPhotos = false;
+let modalSpinState = {
+    active: false,
+    frames: [],
+    frameIndex: 0,
+    timer: null,
+    zoomEnabled: false,
+    dragging: false,
+    startX: 0,
+    startFrameIndex: 0
+};
 const cardSelectedColorMap = new Map();
 
 // Elementos del DOM
@@ -198,11 +208,18 @@ function renderCatalog(items) {
                         <span class="bg-brand-navy/90 backdrop-blur-sm text-brand-gold text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-md shadow-sm truncate min-w-0">
                             ${item.rubroLabel}
                         </span>
-                        ${hasGallery ? `
-                            <span class="bg-brand-navy/85 backdrop-blur-sm text-brand-gold text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1 shadow-sm border border-brand-gold/30 whitespace-nowrap shrink-0">
-                                <i data-lucide="camera" class="w-3 h-3 text-brand-gold"></i> ${hasColorVariants ? `${colorVariants.length} colores` : `${item.images.length} vistas`}
-                            </span>
-                        ` : ''}
+                        <div class="flex items-center gap-1 shrink-0">
+                            ${item.hasSpin360 ? `
+                                <span class="bg-brand-navy/90 backdrop-blur-sm text-brand-gold text-[10px] font-extrabold px-2 py-1 rounded-full shadow-sm border border-brand-gold/45 whitespace-nowrap">
+                                    ↻ 360°
+                                </span>
+                            ` : ''}
+                            ${hasGallery ? `
+                                <span class="bg-brand-navy/85 backdrop-blur-sm text-brand-gold text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1 shadow-sm border border-brand-gold/30 whitespace-nowrap">
+                                    <i data-lucide="camera" class="w-3 h-3 text-brand-gold"></i> ${hasColorVariants ? `${colorVariants.length} colores` : `${item.images.length} vistas`}
+                                </span>
+                            ` : ''}
+                        </div>
                     </div>
 
                     <!-- Acción Rápida en Hover -->
@@ -407,6 +424,102 @@ function updateModalWhatsappLink() {
 }
 
 /**
+ * Detiene el auto-giro 360° del modal si está activo
+ */
+function stopModalAutoSpin() {
+    if (modalSpinState.timer) {
+        clearInterval(modalSpinState.timer);
+        modalSpinState.timer = null;
+    }
+    const label = document.getElementById('modal-spin-autoplay-label');
+    const icon = document.getElementById('modal-spin-autoplay-icon');
+    if (label) label.textContent = 'Giro auto';
+    if (icon) {
+        icon.setAttribute('data-lucide', 'play');
+        if (window.lucide) lucide.createIcons();
+    }
+}
+
+/**
+ * Muestra un fotograma específico de la secuencia 360° activa en el modal
+ */
+function setModalSpinFrame(index) {
+    const frames = modalSpinState.frames;
+    if (!Array.isArray(frames) || frames.length === 0) return;
+    const total = frames.length;
+    modalSpinState.frameIndex = ((index % total) + total) % total;
+    const modalImage = document.getElementById('modal-image');
+    const angleBadge = document.getElementById('modal-spin-angle-badge');
+    if (modalImage) {
+        modalImage.src = frames[modalSpinState.frameIndex];
+        modalImage.style.opacity = '1';
+    }
+    if (angleBadge) {
+        const deg = Math.round((modalSpinState.frameIndex / total) * 360);
+        angleBadge.textContent = `↻ 360° · ${deg}°`;
+    }
+}
+
+/**
+ * Activa o desactiva el modo Visor 360° dentro del modal
+ */
+function setModalSpinMode(enable, frames = [], preserveAngle = false) {
+    const imgContainer = document.getElementById('modal-image-container');
+    const spinControls = document.getElementById('modal-spin-controls');
+    const angleBadge = document.getElementById('modal-spin-angle-badge');
+    const zoomHintLabel = document.getElementById('modal-zoom-hint-label');
+    const dragHint = document.getElementById('modal-spin-drag-hint');
+
+    resetModalZoom();
+
+    if (enable && Array.isArray(frames) && frames.length >= 2) {
+        // Precargar fotogramas de esta secuencia 360°
+        frames.forEach(u => {
+            if (!u) return;
+            const img = new Image();
+            img.src = u;
+        });
+
+        const wasAutoSpinning = Boolean(modalSpinState.timer);
+        if (!preserveAngle || !wasAutoSpinning) {
+            stopModalAutoSpin();
+        }
+        modalSpinState.active = true;
+        modalSpinState.frames = frames;
+        modalSpinState.zoomEnabled = false;
+        modalSpinState.dragging = false;
+        if (!preserveAngle) {
+            modalSpinState.frameIndex = 0;
+        }
+
+        if (imgContainer) {
+            imgContainer.classList.add('is-spin-mode');
+            imgContainer.classList.remove('zoom-enabled', 'is-spin-zoom-enabled', 'is-spin-dragging');
+        }
+        if (spinControls) spinControls.classList.remove('hidden');
+        if (angleBadge) angleBadge.classList.remove('hidden');
+        if (dragHint) dragHint.classList.remove('opacity-0');
+        if (zoomHintLabel) zoomHintLabel.textContent = 'Acercar · Zoom';
+
+        setModalSpinFrame(modalSpinState.frameIndex);
+    } else {
+        stopModalAutoSpin();
+        modalSpinState.active = false;
+        modalSpinState.frames = [];
+        modalSpinState.zoomEnabled = false;
+        modalSpinState.dragging = false;
+
+        if (imgContainer) {
+            imgContainer.classList.remove('is-spin-mode', 'is-spin-zoom-enabled', 'is-spin-dragging');
+            imgContainer.classList.toggle('zoom-enabled', modalHasRealPhotos);
+        }
+        if (spinControls) spinControls.classList.add('hidden');
+        if (angleBadge) angleBadge.classList.add('hidden');
+        if (zoomHintLabel) zoomHintLabel.textContent = 'Acercar · Zoom';
+    }
+}
+
+/**
  * Restablece el estado visual de la lupa textil del modal
  */
 function resetModalZoom() {
@@ -512,7 +625,7 @@ function openProductModal(id) {
     if (specsContainer) {
         specsContainer.innerHTML = '';
         const specs = item.especificaciones;
-        const hiddenKeys = new Set(['colores', 'uso_recomendado', 'uso', 'variantes_color']);
+        const hiddenKeys = new Set(['colores', 'uso_recomendado', 'uso', 'variantes_color', 'spin_360']);
         const labelMap = {
             genero: 'Género / Corte',
             corte: 'Corte',
@@ -628,33 +741,54 @@ function openProductModal(id) {
                 const preloader = new Image();
                 preloader.src = url;
             });
+            if (Array.isArray(variant.spin360Urls) && variant.spin360Urls[0]) {
+                const spinThumbPreloader = new Image();
+                spinThumbPreloader.src = variant.spin360Urls[0];
+            }
         });
     }
 
-    // Helper para obtener las vistas pertenecientes exclusivamente al color activo
+    // Helpers para obtener las fotos normales y la secuencia 360° pertenecientes al color activo
     function getVariantImages(variant) {
         if (!variant) return allImgs;
         if (Array.isArray(variant.imageUrls) && variant.imageUrls.length > 0) {
             return variant.imageUrls;
         }
+        if (Array.isArray(variant.spin360Urls) && variant.spin360Urls.length >= 2) {
+            return [];
+        }
         return variant.imageUrl ? [variant.imageUrl] : allImgs;
     }
 
-    // Índice de la vista actual (0 = portada, 1 = segunda vista/pantalón, etc.)
-    // Se conserva al cambiar de color para que el usuario permanezca en la misma prenda/ángulo
+    function getVariantSpinFrames(variant) {
+        if (variant && Array.isArray(variant.spin360Urls) && variant.spin360Urls.length >= 2) {
+            return variant.spin360Urls;
+        }
+        if (!variant && Array.isArray(item.spin360Urls) && item.spin360Urls.length >= 2) {
+            return item.spin360Urls;
+        }
+        return [];
+    }
+
+    // Estado de la vista actual: fotos normales (`activeViewIndex`) o secuencia 360° (`modalSpinState.active`)
     const initialThumbs = initialVariant ? getVariantImages(initialVariant) : allImgs;
+    const initialSpinFrames = getVariantSpinFrames(initialVariant);
     let activeViewIndex = Math.max(0, initialThumbs.indexOf(initialImgUrl));
 
-    // Renderizar tira de miniaturas filtrada al color activo (o galería completa si no hay variantes)
-    function renderModalThumbnails(imgsToShow, activeSrc) {
+    // Renderizar tira de miniaturas filtrada al color activo + miniatura especial 360° si existe
+    function renderModalThumbnails(imgsToShow, spinFrames, activeSrc, spinActive) {
         if (!galleryContainer) return;
         galleryContainer.innerHTML = '';
 
         const uniqueImgs = Array.isArray(imgsToShow) ? imgsToShow.filter(Boolean) : [];
-        if (hasRealPhotos && uniqueImgs.length > 1) {
+        const hasSpin = Array.isArray(spinFrames) && spinFrames.length >= 2;
+        const totalThumbCount = uniqueImgs.length + (hasSpin ? 1 : 0);
+
+        if (hasRealPhotos && totalThumbCount > 1) {
             galleryContainer.classList.remove('hidden');
+
             uniqueImgs.forEach((imgSrc, idx) => {
-                const isActiveThumb = imgSrc === activeSrc;
+                const isActiveThumb = !spinActive && imgSrc === activeSrc;
                 const thumb = document.createElement('button');
                 thumb.type = 'button';
                 thumb.dataset.imgSrc = imgSrc;
@@ -667,11 +801,37 @@ function openProductModal(id) {
 
                 thumb.addEventListener('click', () => {
                     activeViewIndex = idx;
+                    setModalSpinMode(false);
                     switchModalImage(imgSrc, `${nombre} vista ${idx + 1}`);
+                    renderModalThumbnails(uniqueImgs, spinFrames, imgSrc, false);
                 });
 
                 galleryContainer.appendChild(thumb);
             });
+
+            if (hasSpin) {
+                const spinThumb = document.createElement('button');
+                spinThumb.type = 'button';
+                spinThumb.dataset.spin360 = 'true';
+                spinThumb.setAttribute('role', 'tab');
+                spinThumb.setAttribute('aria-label', `Ver vista giratoria 360° de ${nombre}`);
+                spinThumb.className = spinActive
+                    ? 'relative w-14 h-14 rounded-xl overflow-hidden border-2 border-[#D48C95] ring-2 ring-[#D48C95]/40 shadow-sm opacity-100 transition-all shrink-0 cursor-pointer'
+                    : 'relative w-14 h-14 rounded-xl overflow-hidden border-2 border-gray-200 hover:border-brand-navy opacity-80 hover:opacity-100 transition-all shrink-0 cursor-pointer';
+                spinThumb.innerHTML = `
+                    <img src="${spinFrames[0]}" alt="${nombre} 360°" onerror="this.onerror=null; this.src='${fallbackPlaceholder}';" class="w-full h-full object-cover object-top">
+                    <span class="absolute inset-x-0 bottom-0 bg-brand-navy/90 text-brand-gold text-[9px] font-extrabold tracking-tight text-center py-0.5 leading-none">
+                        ↻ 360°
+                    </span>
+                `;
+
+                spinThumb.addEventListener('click', () => {
+                    setModalSpinMode(true, spinFrames, false);
+                    renderModalThumbnails(uniqueImgs, spinFrames, '', true);
+                });
+
+                galleryContainer.appendChild(spinThumb);
+            }
         } else {
             galleryContainer.classList.add('hidden');
         }
@@ -705,13 +865,22 @@ function openProductModal(id) {
                     });
 
                     const variantImgs = getVariantImages(variant);
-                    const targetIdx = variantImgs.length > 0
-                        ? Math.min(activeViewIndex, variantImgs.length - 1)
-                        : 0;
-                    const targetImg = variantImgs[targetIdx] || variant.imageUrl;
+                    const variantSpin = getVariantSpinFrames(variant);
 
-                    switchModalImage(targetImg, `${nombre} - ${variant.nombre}`);
-                    renderModalThumbnails(variantImgs, targetImg);
+                    // Si el usuario estaba girando la pieza en 360° (o este color solo tiene 360°),
+                    // conservar el modo 360° y el ÁNGULO EXACTO actual al cambiar de color
+                    if ((modalSpinState.active && variantSpin.length >= 2) || (variantImgs.length === 0 && variantSpin.length >= 2)) {
+                        setModalSpinMode(true, variantSpin, true);
+                        renderModalThumbnails(variantImgs, variantSpin, '', true);
+                    } else {
+                        setModalSpinMode(false);
+                        const targetIdx = variantImgs.length > 0
+                            ? Math.min(activeViewIndex, variantImgs.length - 1)
+                            : 0;
+                        const targetImg = variantImgs[targetIdx] || variant.imageUrl;
+                        switchModalImage(targetImg, `${nombre} - ${variant.nombre}`);
+                        renderModalThumbnails(variantImgs, variantSpin, targetImg, false);
+                    }
                     updateModalWhatsappLink();
                 });
 
@@ -722,8 +891,14 @@ function openProductModal(id) {
         }
     }
 
-    // Renderizar miniaturas iniciales: solo las vistas del color inicial (o todas si no hay variantes)
-    renderModalThumbnails(initialThumbs, initialImgUrl);
+    // Estado inicial: si no hay fotos planas pero sí secuencia 360°, abrir directo en Visor 360°
+    if (initialThumbs.length === 0 && initialSpinFrames.length >= 2) {
+        setModalSpinMode(true, initialSpinFrames, false);
+        renderModalThumbnails(initialThumbs, initialSpinFrames, '', true);
+    } else {
+        setModalSpinMode(false);
+        renderModalThumbnails(initialThumbs, initialSpinFrames, initialImgUrl, false);
+    }
 
     // Deep-Link Dinámico de Cotización hacia WhatsApp oficial
     updateModalWhatsappLink();
@@ -745,6 +920,7 @@ function openProductModal(id) {
 
 function closeModal() {
     if (!productModal || !modalContent) return;
+    setModalSpinMode(false);
     resetModalZoom();
     productModal.classList.add('opacity-0', 'pointer-events-none');
     modalContent.classList.remove('scale-100');
@@ -861,14 +1037,20 @@ function initCardTilt() {
 }
 
 /**
- * 1B. Lupa / Zoom Textil interactivo dentro del Modal de Ficha Técnica
+ * 1B. Lupa / Zoom Textil & Visor Giratorio 360° dentro del Modal de Ficha Técnica
  */
 function initModalTextileZoom() {
     const imgContainer = document.getElementById('modal-image-container');
     const modalImage = document.getElementById('modal-image');
+    const autoplayBtn = document.getElementById('modal-spin-autoplay-btn');
+    const zoomHintBtn = document.getElementById('modal-zoom-hint');
+    const zoomHintLabel = document.getElementById('modal-zoom-hint-label');
+    const spinControls = document.getElementById('modal-spin-controls');
+    const dragHint = document.getElementById('modal-spin-drag-hint');
     if (!imgContainer || !modalImage) return;
 
     const isCoarsePointer = () => window.matchMedia('(pointer: coarse)').matches;
+    const PIXELS_PER_SPIN_FRAME = 34;
 
     function updateOrigin(clientX, clientY) {
         const rect = imgContainer.getBoundingClientRect();
@@ -878,18 +1060,124 @@ function initModalTextileZoom() {
         modalImage.style.transformOrigin = `${pctX.toFixed(1)}% ${pctY.toFixed(1)}%`;
     }
 
+    // Botón Giro automático en modo 360°
+    if (autoplayBtn) {
+        autoplayBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!modalSpinState.active) return;
+            if (modalSpinState.timer) {
+                stopModalAutoSpin();
+            } else {
+                // Desactivar zoom si estaba activo para girar limpio
+                modalSpinState.zoomEnabled = false;
+                resetModalZoom();
+                imgContainer.classList.remove('is-spin-zoom-enabled');
+                if (zoomHintLabel) zoomHintLabel.textContent = 'Acercar · Zoom';
+                if (dragHint) dragHint.classList.remove('opacity-0');
+
+                modalSpinState.timer = setInterval(() => {
+                    setModalSpinFrame(modalSpinState.frameIndex + 1);
+                }, 420);
+                const label = document.getElementById('modal-spin-autoplay-label');
+                const icon = document.getElementById('modal-spin-autoplay-icon');
+                if (label) label.textContent = 'Pausar';
+                if (icon) {
+                    icon.setAttribute('data-lucide', 'pause');
+                    if (window.lucide) lucide.createIcons();
+                }
+            }
+        });
+    }
+
+    // Botón alternar Zoom <-> Giro 360° cuando el Visor 360° está activo
+    if (zoomHintBtn) {
+        zoomHintBtn.addEventListener('click', (e) => {
+            if (!modalSpinState.active) return;
+            e.stopPropagation();
+            stopModalAutoSpin();
+            modalSpinState.zoomEnabled = !modalSpinState.zoomEnabled;
+            resetModalZoom();
+            imgContainer.classList.toggle('is-spin-zoom-enabled', modalSpinState.zoomEnabled);
+            if (zoomHintLabel) {
+                zoomHintLabel.textContent = modalSpinState.zoomEnabled ? 'Volver a Giro 360°' : 'Acercar · Zoom';
+            }
+            if (dragHint) {
+                dragHint.classList.toggle('opacity-0', modalSpinState.zoomEnabled);
+            }
+        });
+    }
+
+    function isOverSpinUI(target) {
+        return (spinControls && spinControls.contains(target)) || (zoomHintBtn && zoomHintBtn.contains(target));
+    }
+
+    // Arrastre horizontal con mouse en modo 360°
+    imgContainer.addEventListener('mousedown', (e) => {
+        if (!modalSpinState.active || modalSpinState.zoomEnabled || isOverSpinUI(e.target)) return;
+        stopModalAutoSpin();
+        modalSpinState.dragging = true;
+        modalSpinState.startX = e.clientX;
+        modalSpinState.startFrameIndex = modalSpinState.frameIndex;
+        imgContainer.classList.add('is-spin-dragging');
+    });
+
+    window.addEventListener('mousemove', (e) => {
+        if (!modalSpinState.active || !modalSpinState.dragging) return;
+        const deltaX = e.clientX - modalSpinState.startX;
+        const stepOffset = Math.round(-deltaX / PIXELS_PER_SPIN_FRAME);
+        setModalSpinFrame(modalSpinState.startFrameIndex + stepOffset);
+    });
+
+    window.addEventListener('mouseup', () => {
+        if (modalSpinState.dragging) {
+            modalSpinState.dragging = false;
+            imgContainer.classList.remove('is-spin-dragging');
+        }
+    });
+
+    // Arrastre horizontal táctil en móvil/tablet en modo 360°
+    imgContainer.addEventListener('touchstart', (e) => {
+        if (!modalSpinState.active || modalSpinState.zoomEnabled || isOverSpinUI(e.target)) return;
+        if (e.touches.length === 1) {
+            stopModalAutoSpin();
+            modalSpinState.dragging = true;
+            modalSpinState.startX = e.touches[0].clientX;
+            modalSpinState.startFrameIndex = modalSpinState.frameIndex;
+        }
+    }, { passive: true });
+
+    imgContainer.addEventListener('touchmove', (e) => {
+        if (!modalSpinState.active || !modalSpinState.dragging || e.touches.length !== 1) return;
+        const deltaX = e.touches[0].clientX - modalSpinState.startX;
+        const stepOffset = Math.round(-deltaX / PIXELS_PER_SPIN_FRAME);
+        setModalSpinFrame(modalSpinState.startFrameIndex + stepOffset);
+    }, { passive: true });
+
+    imgContainer.addEventListener('touchend', () => {
+        modalSpinState.dragging = false;
+    });
+
+    // Zoom en vista normal o cuando zoomEnabled=true en modo 360°
     imgContainer.addEventListener('mousemove', (e) => {
         if (!modalHasRealPhotos || isCoarsePointer()) return;
+        if (isOverSpinUI(e.target)) {
+            resetModalZoom();
+            return;
+        }
+        if (modalSpinState.active && !modalSpinState.zoomEnabled) return;
         updateOrigin(e.clientX, e.clientY);
         imgContainer.classList.add('is-zooming');
     });
 
     imgContainer.addEventListener('mouseleave', () => {
-        resetModalZoom();
+        if (!modalSpinState.dragging) {
+            resetModalZoom();
+        }
     });
 
     imgContainer.addEventListener('click', (e) => {
-        if (!modalHasRealPhotos) return;
+        if (!modalHasRealPhotos || isOverSpinUI(e.target)) return;
+        if (modalSpinState.active && !modalSpinState.zoomEnabled) return;
         if (imgContainer.classList.contains('is-zooming')) {
             resetModalZoom();
         } else {

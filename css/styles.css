@@ -470,6 +470,31 @@
     transform: translateY(6px);
 }
 
+/* Modo Visor 360° interactivo en el Modal */
+#modal-image-container.is-spin-mode {
+    cursor: grab;
+    touch-action: pan-y;
+}
+
+#modal-image-container.is-spin-mode.is-spin-dragging {
+    cursor: grabbing;
+}
+
+#modal-image-container.is-spin-mode #modal-zoom-hint {
+    pointer-events: auto;
+    cursor: pointer;
+    opacity: 1;
+    transform: none;
+}
+
+#modal-image-container.is-spin-mode.is-spin-zoom-enabled {
+    cursor: zoom-in;
+}
+
+#modal-image-container.is-spin-mode.is-spin-zoom-enabled.is-zooming {
+    cursor: zoom-out;
+}
+
 /* Chips interactivos de tallas en el modal */
 .size-pill {
     padding: 0.4rem 0.85rem;

@@ -837,8 +837,8 @@
         prodColoresInput.value = specs.colores || '';
         prodUsoInput.value = specs.uso_recomendado || specs.uso || '';
 
-        // Filtrar campos estándar de UI y variantes_color para no duplicarlos en la lista de especificaciones libres
-        const reservedKeys = ['genero', 'gender', 'colores', 'colors', 'uso_recomendado', 'uso', 'use', 'variantes_color'];
+        // Filtrar campos estándar de UI, variantes_color y spin_360 para no duplicarlos en la lista de especificaciones libres
+        const reservedKeys = ['genero', 'gender', 'colores', 'colors', 'uso_recomendado', 'uso', 'use', 'variantes_color', 'spin_360'];
         const customSpecs = {};
         Object.entries(specs).forEach(([k, v]) => {
             if (!reservedKeys.includes(k.toLowerCase().trim())) {
@@ -863,15 +863,22 @@
             cb.checked = selectedSizes.includes(cb.value);
         });
 
-        // Mapear variantes de color existentes por URL para restaurar tono y nombre en cada foto
+        // Mapear variantes de color y secuencias 360° existentes por URL para restaurar tono, nombre y marca 360°
         const existingVariants = Array.isArray(specs.variantes_color) ? specs.variantes_color : [];
+        const spinUrlSet = new Set(
+            (Array.isArray(specs.spin_360) ? specs.spin_360 : []).map(u => String(u || '').trim()).filter(Boolean)
+        );
         const colorByUrl = new Map();
         existingVariants.forEach(v => {
             if (!v || typeof v !== 'object') return;
-            const urls = Array.isArray(v.imageUrls) && v.imageUrls.length > 0
+            const normalUrls = Array.isArray(v.imageUrls) && v.imageUrls.length > 0
                 ? v.imageUrls
                 : (v.imageUrl ? [v.imageUrl] : []);
-            urls.forEach(u => {
+            const spinUrls = Array.isArray(v.spin360Urls) ? v.spin360Urls : [];
+            spinUrls.forEach(su => {
+                if (su) spinUrlSet.add(String(su).trim());
+            });
+            [...normalUrls, ...spinUrls].forEach(u => {
                 if (u) {
                     colorByUrl.set(String(u).trim(), {
                         colorName: v.nombre || '',
@@ -886,7 +893,8 @@
         if (Array.isArray(product.producto_imagenes)) {
             const sortedImgs = [...product.producto_imagenes].sort((a, b) => (a.orden || 999) - (b.orden || 999));
             sortedImgs.forEach((img, idx) => {
-                const matchedColor = colorByUrl.get(String(img.url_imagen || '').trim());
+                const cleanUrl = String(img.url_imagen || '').trim();
+                const matchedColor = colorByUrl.get(cleanUrl);
                 stagedImages.push({
                     id: img.id,
                     isExisting: true,
@@ -896,7 +904,8 @@
                     orden: typeof img.orden === 'number' ? img.orden : idx + 1,
                     altText: img.alt_text || '',
                     colorName: matchedColor ? matchedColor.colorName : '',
-                    colorHex: matchedColor ? matchedColor.colorHex : '#152942'
+                    colorHex: matchedColor ? matchedColor.colorHex : '#152942',
+                    isSpin360: spinUrlSet.has(cleanUrl)
                 });
             });
         }
@@ -1186,7 +1195,10 @@
     });
 
     async function handleFilesSelected(fileList) {
-        const files = Array.from(fileList);
+        // Ordenar alfabéticamente/numéricamente para que lotes 01..08 de giro 360° conserven su orden exacto
+        const files = Array.from(fileList).sort((a, b) =>
+            a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
+        );
         showToast(`Comprimiendo ${files.length} imagen(es) a WebP...`, 'info', 2500);
 
         for (const file of files) {
@@ -1195,6 +1207,7 @@
             try {
                 const compressed = await compressImageToWebP(file);
                 const isFirst = stagedImages.length === 0;
+                const autoSpin360 = /(\b360\b|\d{3}deg)/i.test(file.name);
 
                 stagedImages.push({
                     id: `new-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
@@ -1206,7 +1219,8 @@
                     compressedSize: compressed.compressedSize,
                     isPrincipal: isFirst,
                     colorName: '',
-                    colorHex: '#152942'
+                    colorHex: '#152942',
+                    isSpin360: autoSpin360
                 });
             } catch (err) {
                 console.error('[LOYLIZ Admin] Error comprimiendo imagen:', err);
@@ -1283,12 +1297,22 @@
                     </div>
                 </div>
 
-                <!-- Encabezado de orden y ahorro WebP -->
+                <!-- Encabezado de orden, botón 360° y ahorro WebP -->
                 <div class="flex items-center justify-between gap-1 px-0.5">
                     <span class="text-[10px] font-bold text-brand-navy truncate">
                         ${img.isPrincipal ? '★ Portada' : `Vista ${idx + 1}`}
                     </span>
-                    ${sizePill}
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-action="toggle-spin360" title="Marcar esta foto como parte de una secuencia giratoria 360°"
+                                class="px-1.5 py-0.5 rounded text-[9px] font-extrabold tracking-tight border transition ${
+                                    img.isSpin360
+                                        ? 'bg-brand-navy text-brand-gold border-brand-gold/60 shadow-xs'
+                                        : 'bg-gray-100 text-gray-500 border-gray-200 hover:border-brand-navy hover:text-brand-navy'
+                                }">
+                            ↻ 360°
+                        </button>
+                        ${sizePill}
+                    </div>
                 </div>
 
                 <!-- Selector de Color de la Prenda en esta Foto -->
@@ -1310,6 +1334,10 @@
                         <button type="button" data-action="clear-color" title="Quitar color de esta foto"
                                 class="text-[10px] text-gray-400 hover:text-rose-600 font-bold px-1">✕</button>
                     </div>
+                    <button type="button" data-action="apply-batch" title="Copiar este color y estado 360° a todas las fotos que aún no tienen color"
+                            class="w-full py-1 px-2 rounded-lg bg-white hover:bg-brand-cream/70 border border-brand-gold/35 text-[10px] font-bold text-brand-navy transition flex items-center justify-center gap-1">
+                        <span>Aplicar a fotos sin color</span>
+                    </button>
                 </div>
             `;
 
@@ -1351,6 +1379,35 @@
                 img.colorName = '';
                 nameInput.value = '';
                 syncColorUI();
+            });
+
+            card.querySelector('button[data-action="toggle-spin360"]').addEventListener('click', () => {
+                img.isSpin360 = !img.isSpin360;
+                renderStagedImages();
+            });
+
+            card.querySelector('button[data-action="apply-batch"]').addEventListener('click', () => {
+                const srcName = (img.colorName || '').trim();
+                if (!srcName) {
+                    showToast('Escribe primero el nombre del color en esta foto para aplicarlo al lote.', 'warning');
+                    nameInput.focus();
+                    return;
+                }
+                let updatedCount = 0;
+                stagedImages.forEach((targetItem, tIdx) => {
+                    if (tIdx !== idx && !(targetItem.colorName || '').trim()) {
+                        targetItem.colorName = srcName;
+                        targetItem.colorHex = img.colorHex || '#152942';
+                        targetItem.isSpin360 = Boolean(img.isSpin360);
+                        updatedCount++;
+                    }
+                });
+                if (updatedCount === 0) {
+                    showToast('No hay fotos vacías sin color en este momento.', 'info');
+                } else {
+                    renderStagedImages();
+                    showToast(`Color "${srcName}"${img.isSpin360 ? ' + ↻ 360°' : ''} aplicado a ${updatedCount} foto(s).`, 'success');
+                }
             });
 
             card.querySelector('button[data-action="set-principal"]').addEventListener('click', () => {
@@ -1550,33 +1607,65 @@
                 }
             }
 
-            // Construir variantes_color vinculando cada tono con sus URLs finales ya guardadas en Storage
+            // Construir variantes_color y secuencias 360° vinculando cada tono con sus URLs finales en Storage
             const variantsMap = new Map();
+            const globalSpin360Urls = [];
+
             stagedImages.forEach(item => {
                 const cName = (item.colorName || '').trim();
                 const finalUrl = item.isExisting ? item.url : item.uploadedUrl;
-                if (!cName || !finalUrl) return;
+                if (!finalUrl) return;
+
+                if (!cName) {
+                    if (item.isSpin360 && !globalSpin360Urls.includes(finalUrl)) {
+                        globalSpin360Urls.push(finalUrl);
+                    }
+                    return;
+                }
 
                 const mapKey = cName.toLowerCase();
                 if (!variantsMap.has(mapKey)) {
                     variantsMap.set(mapKey, {
                         nombre: cName,
                         hex: item.colorHex || '#152942',
-                        imageUrl: finalUrl,
-                        imageUrls: [finalUrl]
+                        primaryCandidate: item.isPrincipal ? finalUrl : '',
+                        normalUrls: item.isSpin360 ? [] : [finalUrl],
+                        spin360Urls: item.isSpin360 ? [finalUrl] : []
                     });
                 } else {
                     const existingVar = variantsMap.get(mapKey);
-                    if (!existingVar.imageUrls.includes(finalUrl)) {
-                        existingVar.imageUrls.push(finalUrl);
+                    if (item.isSpin360) {
+                        if (!existingVar.spin360Urls.includes(finalUrl)) {
+                            existingVar.spin360Urls.push(finalUrl);
+                        }
+                    } else {
+                        if (!existingVar.normalUrls.includes(finalUrl)) {
+                            existingVar.normalUrls.push(finalUrl);
+                        }
                     }
                     if (item.isPrincipal) {
-                        existingVar.imageUrl = finalUrl;
+                        existingVar.primaryCandidate = finalUrl;
                     }
                 }
             });
 
-            const colorVariantsList = Array.from(variantsMap.values());
+            const colorVariantsList = Array.from(variantsMap.values()).map(v => {
+                const effectiveNormalUrls = v.normalUrls.length > 0
+                    ? v.normalUrls
+                    : (v.spin360Urls.length > 0 ? [v.spin360Urls[0]] : []);
+                const coverUrl = v.primaryCandidate || effectiveNormalUrls[0] || v.spin360Urls[0] || '';
+                const out = {
+                    nombre: v.nombre,
+                    hex: v.hex,
+                    imageUrl: coverUrl,
+                    imageUrls: effectiveNormalUrls
+                };
+                if (v.spin360Urls.length > 0) {
+                    out.spin360Urls = v.spin360Urls;
+                }
+                return out;
+            });
+
             const autoColorsText = colorVariantsList.length > 0
                 ? colorVariantsList.map(v => v.nombre).join(', ')
                 : '';
@@ -1586,6 +1675,11 @@
                 colores: (prodColoresInput.value.trim() || autoColorsText || 'A convenir'),
                 variantes_color: colorVariantsList
             };
+            if (globalSpin360Urls.length > 0) {
+                finalSpecs.spin_360 = globalSpin360Urls;
+            } else {
+                delete finalSpecs.spin_360;
+            }
 
             const { error: variantSyncErr } = await supabaseClient
                 .from('productos')

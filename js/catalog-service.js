@@ -597,19 +597,41 @@
                     const resolvedUrls = rawUrls
                         .map(u => resolveImageUrl(u, supabaseUrl))
                         .filter(Boolean);
-                    const primaryVariantImg = resolvedUrls[0] || mainImage;
+                    const rawSpinUrls = Array.isArray(v.spin360Urls) ? v.spin360Urls : [];
+                    const resolvedSpinUrls = rawSpinUrls
+                        .map(u => resolveImageUrl(u, supabaseUrl))
+                        .filter(Boolean);
+                    const spinSet = new Set(resolvedSpinUrls);
+                    const cleanNormalUrls = resolvedUrls.filter(u => !spinSet.has(u));
+                    const primaryVariantImg = cleanNormalUrls[0] || resolvedUrls[0] || resolvedSpinUrls[0] || mainImage;
 
-                    if (!nombreColor && resolvedUrls.length === 0) return null;
+                    if (!nombreColor && resolvedUrls.length === 0 && resolvedSpinUrls.length === 0) return null;
                     return {
                         id: v.id || `color-${vIdx}`,
                         nombre: nombreColor || `Tono ${vIdx + 1}`,
                         hex: hexColor,
                         imageUrl: primaryVariantImg,
-                        imageUrls: resolvedUrls.length > 0 ? resolvedUrls : [primaryVariantImg]
+                        imageUrls: cleanNormalUrls,
+                        spin360Urls: resolvedSpinUrls
                     };
                 })
                 .filter(Boolean);
         }
+
+        const globalSpin360 = (Array.isArray(especificacionesObj.spin_360) ? especificacionesObj.spin_360 : [])
+            .map(u => resolveImageUrl(u, supabaseUrl))
+            .filter(Boolean);
+        const allSpinSet = new Set(globalSpin360);
+        colorVariants.forEach(cv => {
+            if (Array.isArray(cv.spin360Urls)) {
+                cv.spin360Urls.forEach(su => allSpinSet.add(su));
+            }
+        });
+        const nonSpinImages = imageList.filter(u => !allSpinSet.has(u));
+        const effectiveImages = nonSpinImages.length > 0 ? nonSpinImages : imageList;
+        const effectiveMainImage = effectiveImages[0] || mainImage;
+
+        const hasSpin360 = globalSpin360.length >= 2 || colorVariants.some(cv => Array.isArray(cv.spin360Urls) && cv.spin360Urls.length >= 2);
 
         const colorsLabelFromVariants = colorVariants.length > 0
             ? colorVariants.map(c => c.nombre).join(', ')
@@ -634,12 +656,14 @@
             colors: raw.colores || raw.colors || especificacionesObj.colores || colorsLabelFromVariants || 'Variedad de tonos y combinaciones a elegir',
             colores: raw.colores || raw.colors || especificacionesObj.colores || colorsLabelFromVariants || 'Variedad de tonos y combinaciones a elegir',
             colorVariants: colorVariants,
+            spin360Urls: globalSpin360,
+            hasSpin360: hasSpin360,
             use: raw.uso || raw.use || raw.uso_recomendado || especificacionesObj.uso_recomendado || especificacionesObj.uso || 'Uso profesional, dotaciones corporativas y estilo casual diario.',
             uso: raw.uso || raw.use || raw.uso_recomendado || especificacionesObj.uso_recomendado || especificacionesObj.uso || 'Uso profesional, dotaciones corporativas y estilo casual diario.',
             especificaciones: especificacionesObj,
             hasRealImages: hasRealImages,
-            image: mainImage,
-            images: imageList,
+            image: effectiveMainImage,
+            images: effectiveImages,
             createdAt: raw.created_at || null
         };
     }

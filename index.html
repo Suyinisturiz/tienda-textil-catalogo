@@ -38,7 +38,7 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="css/styles.css?v=20261228_02">
+    <link rel="stylesheet" href="css/styles.css?v=20261228_03">
 </head>
 <body class="bg-white text-gray-800 font-sans antialiased overflow-x-hidden selection:bg-brand-gold selection:text-brand-navy">
 
@@ -850,14 +850,31 @@
             <!-- Columna Izquierda: Previsualización de Imagen con Lupa Textil & Galería Multi-vista -->
             <div class="md:w-1/2 flex flex-col bg-gray-50 border-r border-gray-100 relative shrink-0 min-h-0">
                 <div id="modal-image-container" class="flex-1 min-h-[260px] sm:min-h-[300px] md:min-h-0 relative overflow-hidden bg-[#f5efe8] flex items-center justify-center select-none">
-                    <img id="modal-image" src="" alt="" class="w-full h-full object-contain object-center">
+                    <img id="modal-image" src="" alt="" draggable="false" class="w-full h-full object-contain object-center">
                     <span id="modal-rubro" class="absolute top-4 left-4 px-3 py-1 bg-brand-navy/90 backdrop-blur-sm text-brand-gold text-xs font-bold rounded-full uppercase tracking-wider shadow-sm z-10 pointer-events-none"></span>
 
-                    <!-- Indicador de Zoom -->
-                    <div id="modal-zoom-hint" class="hidden absolute bottom-3.5 right-3.5 z-10 px-3 py-1.5 rounded-full bg-brand-navy/85 backdrop-blur-md text-white text-[11px] font-semibold flex items-center gap-1.5 border border-brand-gold/40 shadow-md transition-all duration-300 pointer-events-none">
-                        <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-brand-gold"></i>
-                        <span>Acercar · Zoom</span>
+                    <!-- Indicador de ángulo en modo Visor 360° -->
+                    <span id="modal-spin-angle-badge" class="hidden absolute top-4 right-4 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm text-brand-navy text-[11px] font-mono font-extrabold border border-brand-gold/50 shadow-sm z-10 pointer-events-none">
+                        ↻ 360° · 0°
+                    </span>
+
+                    <!-- Controles inferiores de Giro 360° (visibles solo en vista 360°) -->
+                    <div id="modal-spin-controls" class="hidden absolute bottom-3.5 left-3.5 z-10 flex items-center gap-1.5">
+                        <button id="modal-spin-autoplay-btn" type="button"
+                                class="px-3 py-1.5 rounded-full bg-brand-navy hover:bg-brand-navyDark text-brand-gold text-[11px] font-bold flex items-center gap-1.5 border border-brand-gold/50 shadow-md transition cursor-pointer">
+                            <i id="modal-spin-autoplay-icon" data-lucide="play" class="w-3.5 h-3.5"></i>
+                            <span id="modal-spin-autoplay-label">Giro auto</span>
+                        </button>
+                        <span id="modal-spin-drag-hint" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/90 backdrop-blur-sm text-brand-navy text-[10px] font-bold border border-gray-200 shadow-sm pointer-events-none">
+                            <span>↔ Arrastra</span>
+                        </span>
                     </div>
+
+                    <!-- Indicador / Botón de Zoom -->
+                    <button id="modal-zoom-hint" type="button" class="hidden absolute bottom-3.5 right-3.5 z-10 px-3 py-1.5 rounded-full bg-brand-navy/85 backdrop-blur-md text-white text-[11px] font-semibold flex items-center gap-1.5 border border-brand-gold/40 shadow-md transition-all duration-300 pointer-events-none">
+                        <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-brand-gold"></i>
+                        <span id="modal-zoom-hint-label">Acercar · Zoom</span>
+                    </button>
                     
                     <!-- Estado Placeholder Brandeado si no hay fotografías subidas -->
                     <div id="modal-empty-photos-badge" class="hidden absolute bottom-3 left-3 right-3 text-center bg-brand-navy/90 backdrop-blur-sm text-brand-gold text-[11px] font-semibold py-2 px-3 rounded-xl border border-brand-gold/30 shadow-md pointer-events-none">
@@ -1137,8 +1154,8 @@
 
     <!-- Scripts: Configuración Supabase, Servicio de Catálogo, Carrusel Hero y Lógica LOYLIZ -->
     <script src="js/supabase-config.js?v=20261210_03"></script>
-    <script src="js/catalog-service.js?v=20261210_03"></script>
-    <script src="js/main.js?v=20261228_06"></script>
+    <script src="js/catalog-service.js?v=20261228_01"></script>
+    <script src="js/main.js?v=20261228_07"></script>
     <script src="js/hero-carousel.js?v=20261217_02"></script>
     <script>
         // Init Lucide Icons
