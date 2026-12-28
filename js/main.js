@@ -290,15 +290,46 @@ function renderCatalog(items) {
 }
 
 /**
+ * Resuelve equivalencias entre slugs legados de las tarjetas de portada (#rubros)
+ * y los slugs reales almacenados en la tabla `categorias` de Supabase.
+ */
+const CATEGORY_SLUG_ALIASES = {
+    sanitarios: ['sanitaria', 'sanitarios'],
+    sanitaria: ['sanitaria', 'sanitarios'],
+    deportivos: ['deportiva-lvbp', 'deportivos'],
+    'deportiva-lvbp': ['deportiva-lvbp', 'deportivos'],
+    casual: ['tematica-casual', 'casual'],
+    'tematica-casual': ['tematica-casual', 'casual'],
+    franelas: ['basicos-premium', 'franelas'],
+    'basicos-premium': ['basicos-premium', 'franelas'],
+    infantil: ['infantil-juvenil', 'infantil'],
+    'infantil-juvenil': ['infantil-juvenil', 'infantil']
+};
+
+function resolveCategorySlug(category) {
+    if (!category || category === 'all') return 'all';
+    const normalized = String(category).toLowerCase().trim();
+    const candidates = CATEGORY_SLUG_ALIASES[normalized] || [normalized];
+
+    if (Array.isArray(allCategories) && allCategories.length > 0) {
+        const match = allCategories.find(cat => candidates.includes(String(cat.slug || '').toLowerCase().trim()));
+        if (match) return match.slug;
+    }
+
+    return normalized;
+}
+
+/**
  * Función de filtrado por categoría
  */
 function filterCatalog(category) {
-    activeFilter = category;
+    const resolvedCategory = resolveCategorySlug(category);
+    activeFilter = resolvedCategory;
 
     // Actualizar estado activo en todos los botones de filtro del DOM
     const filterButtons = document.querySelectorAll('.filter-btn');
     filterButtons.forEach(btn => {
-        if (btn.getAttribute('data-filter') === category) {
+        if (btn.getAttribute('data-filter') === resolvedCategory) {
             btn.classList.add('active');
         } else {
             btn.classList.remove('active');
@@ -306,10 +337,10 @@ function filterCatalog(category) {
     });
 
     // Filtrar prendas en memoria
-    if (category === 'all') {
+    if (resolvedCategory === 'all') {
         renderCatalog(allProducts);
     } else {
-        const filtered = allProducts.filter(item => item.category === category);
+        const filtered = allProducts.filter(item => item.category === resolvedCategory);
         renderCatalog(filtered);
     }
 
@@ -585,6 +616,60 @@ function openProductModal(id) {
         }
     }
 
+    // Precargar imágenes de variantes de color para cambio instantáneo sin parpadeo
+    if (hasRealPhotos && colorVariants.length > 0) {
+        colorVariants.forEach(variant => {
+            const urls = Array.isArray(variant.imageUrls) && variant.imageUrls.length > 0
+                ? variant.imageUrls
+                : (variant.imageUrl ? [variant.imageUrl] : []);
+            urls.forEach(url => {
+                if (!url) return;
+                const preloader = new Image();
+                preloader.src = url;
+            });
+        });
+    }
+
+    // Helper para obtener las vistas pertenecientes exclusivamente al color activo
+    function getVariantImages(variant) {
+        if (!variant) return allImgs;
+        if (Array.isArray(variant.imageUrls) && variant.imageUrls.length > 0) {
+            return variant.imageUrls;
+        }
+        return variant.imageUrl ? [variant.imageUrl] : allImgs;
+    }
+
+    // Renderizar tira de miniaturas filtrada al color activo (o galería completa si no hay variantes)
+    function renderModalThumbnails(imgsToShow, activeSrc) {
+        if (!galleryContainer) return;
+        galleryContainer.innerHTML = '';
+
+        const uniqueImgs = Array.isArray(imgsToShow) ? imgsToShow.filter(Boolean) : [];
+        if (hasRealPhotos && uniqueImgs.length > 1) {
+            galleryContainer.classList.remove('hidden');
+            uniqueImgs.forEach((imgSrc, idx) => {
+                const isActiveThumb = imgSrc === activeSrc;
+                const thumb = document.createElement('button');
+                thumb.type = 'button';
+                thumb.dataset.imgSrc = imgSrc;
+                thumb.setAttribute('role', 'tab');
+                thumb.setAttribute('aria-label', `Ver vista ${idx + 1} de ${nombre}`);
+                thumb.className = isActiveThumb
+                    ? 'w-14 h-14 rounded-xl overflow-hidden border-2 border-[#D48C95] ring-2 ring-[#D48C95]/40 shadow-sm opacity-100 transition-all shrink-0 cursor-pointer'
+                    : 'w-14 h-14 rounded-xl overflow-hidden border-2 border-gray-200 hover:border-brand-navy opacity-70 hover:opacity-100 transition-all shrink-0 cursor-pointer';
+                thumb.innerHTML = `<img src="${imgSrc}" alt="${nombre} vista ${idx + 1}" onerror="this.onerror=null; this.src='${fallbackPlaceholder}';" class="w-full h-full object-cover object-top">`;
+
+                thumb.addEventListener('click', () => {
+                    switchModalImage(imgSrc, `${nombre} vista ${idx + 1}`);
+                });
+
+                galleryContainer.appendChild(thumb);
+            });
+        } else {
+            galleryContainer.classList.add('hidden');
+        }
+    }
+
     // Renderizar selector interactivo de colores (Swatches)
     if (colorsWrap && swatchesContainer) {
         swatchesContainer.innerHTML = '';
@@ -612,7 +697,9 @@ function openProductModal(id) {
                         sw.setAttribute('aria-checked', active ? 'true' : 'false');
                     });
 
+                    const variantImgs = getVariantImages(variant);
                     switchModalImage(variant.imageUrl, `${nombre} - ${variant.nombre}`);
+                    renderModalThumbnails(variantImgs, variant.imageUrl);
                     updateModalWhatsappLink();
                 });
 
@@ -623,50 +710,9 @@ function openProductModal(id) {
         }
     }
 
-    // Renderizar tira de miniaturas (sincronizada con los colores si existen)
-    if (galleryContainer) {
-        galleryContainer.innerHTML = '';
-
-        if (hasRealPhotos && allImgs.length > 1) {
-            galleryContainer.classList.remove('hidden');
-            allImgs.forEach((imgSrc, idx) => {
-                const isActiveThumb = imgSrc === initialImgUrl;
-                const thumb = document.createElement('button');
-                thumb.type = 'button';
-                thumb.dataset.imgSrc = imgSrc;
-                thumb.setAttribute('role', 'tab');
-                thumb.setAttribute('aria-label', `Ver vista ${idx + 1} de ${nombre}`);
-                thumb.className = isActiveThumb
-                    ? 'w-14 h-14 rounded-xl overflow-hidden border-2 border-[#D48C95] ring-2 ring-[#D48C95]/40 shadow-sm opacity-100 transition-all shrink-0 cursor-pointer'
-                    : 'w-14 h-14 rounded-xl overflow-hidden border-2 border-gray-200 hover:border-brand-navy opacity-70 hover:opacity-100 transition-all shrink-0 cursor-pointer';
-                thumb.innerHTML = `<img src="${imgSrc}" alt="${nombre} vista ${idx + 1}" onerror="this.onerror=null; this.src='${fallbackPlaceholder}';" class="w-full h-full object-cover object-top">`;
-
-                thumb.addEventListener('click', () => {
-                    switchModalImage(imgSrc, `${nombre} vista ${idx + 1}`);
-
-                    // Si esta miniatura corresponde a una variante de color, sincronizar el swatch activo
-                    if (colorVariants.length > 0 && swatchesContainer) {
-                        const matchingVar = colorVariants.find(v =>
-                            v.imageUrl === imgSrc || (Array.isArray(v.imageUrls) && v.imageUrls.includes(imgSrc))
-                        );
-                        if (matchingVar) {
-                            selectedModalColor = matchingVar;
-                            swatchesContainer.querySelectorAll('.color-swatch').forEach(sw => {
-                                const active = sw.dataset.colorName === matchingVar.nombre;
-                                sw.classList.toggle('is-selected', active);
-                                sw.setAttribute('aria-checked', active ? 'true' : 'false');
-                            });
-                            updateModalWhatsappLink();
-                        }
-                    }
-                });
-
-                galleryContainer.appendChild(thumb);
-            });
-        } else {
-            galleryContainer.classList.add('hidden');
-        }
-    }
+    // Renderizar miniaturas iniciales: solo las vistas del color inicial (o todas si no hay variantes)
+    const initialThumbs = initialVariant ? getVariantImages(initialVariant) : allImgs;
+    renderModalThumbnails(initialThumbs, initialImgUrl);
 
     // Deep-Link Dinámico de Cotización hacia WhatsApp oficial
     updateModalWhatsappLink();
