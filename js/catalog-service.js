@@ -602,22 +602,49 @@
                     const resolvedUrls = rawUrls
                         .map(u => resolveImageUrl(u, supabaseUrl))
                         .filter(Boolean);
-                    const rawSpinUrls = Array.isArray(v.spin360Urls) ? v.spin360Urls : [];
-                    const resolvedSpinUrls = rawSpinUrls
-                        .map(u => resolveImageUrl(u, supabaseUrl))
-                        .filter(Boolean);
-                    const spinSet = new Set(resolvedSpinUrls);
-                    const cleanNormalUrls = resolvedUrls.filter(u => !spinSet.has(u));
-                    const primaryVariantImg = cleanNormalUrls[0] || resolvedUrls[0] || resolvedSpinUrls[0] || mainImage;
 
-                    if (!nombreColor && resolvedUrls.length === 0 && resolvedSpinUrls.length === 0) return null;
+                    // Normalizar grupos 360° (soporta múltiples piezas por color, ej: Pantalón + Camisa)
+                    let spinGroups = [];
+                    if (Array.isArray(v.spin360Groups) && v.spin360Groups.length > 0) {
+                        spinGroups = v.spin360Groups
+                            .map((g, gIdx) => {
+                                if (!g || typeof g !== 'object') return null;
+                                const gUrls = (Array.isArray(g.urls) ? g.urls : [])
+                                    .map(u => resolveImageUrl(u, supabaseUrl))
+                                    .filter(Boolean);
+                                if (gUrls.length === 0) return null;
+                                const gLabel = String(g.label || '').trim() || `360°`;
+                                const gId = String(g.id || '').trim() || gLabel
+                                    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                                    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || `spin-${gIdx}`;
+                                return { id: gId, label: gLabel, urls: gUrls };
+                            })
+                            .filter(Boolean);
+                    } else if (Array.isArray(v.spin360Urls) && v.spin360Urls.length > 0) {
+                        const legacyUrls = v.spin360Urls
+                            .map(u => resolveImageUrl(u, supabaseUrl))
+                            .filter(Boolean);
+                        if (legacyUrls.length > 0) {
+                            spinGroups = [{ id: '360', label: '360°', urls: legacyUrls }];
+                        }
+                    }
+
+                    const spinSet = new Set();
+                    spinGroups.forEach(g => g.urls.forEach(u => spinSet.add(u)));
+                    const firstSpinUrls = spinGroups.length > 0 ? spinGroups[0].urls : [];
+
+                    const cleanNormalUrls = resolvedUrls.filter(u => !spinSet.has(u));
+                    const primaryVariantImg = cleanNormalUrls[0] || resolvedUrls[0] || firstSpinUrls[0] || mainImage;
+
+                    if (!nombreColor && resolvedUrls.length === 0 && spinGroups.length === 0) return null;
                     return {
                         id: v.id || `color-${vIdx}`,
                         nombre: nombreColor || `Tono ${vIdx + 1}`,
                         hex: hexColor,
                         imageUrl: primaryVariantImg,
                         imageUrls: cleanNormalUrls,
-                        spin360Urls: resolvedSpinUrls
+                        spin360Urls: firstSpinUrls,
+                        spin360Groups: spinGroups
                     };
                 })
                 .filter(Boolean);
@@ -628,7 +655,9 @@
             .filter(Boolean);
         const allSpinSet = new Set(globalSpin360);
         colorVariants.forEach(cv => {
-            if (Array.isArray(cv.spin360Urls)) {
+            if (Array.isArray(cv.spin360Groups)) {
+                cv.spin360Groups.forEach(g => g.urls.forEach(su => allSpinSet.add(su)));
+            } else if (Array.isArray(cv.spin360Urls)) {
                 cv.spin360Urls.forEach(su => allSpinSet.add(su));
             }
         });
@@ -636,7 +665,9 @@
         const effectiveImages = nonSpinImages.length > 0 ? nonSpinImages : imageList;
         const effectiveMainImage = effectiveImages[0] || mainImage;
 
-        const hasSpin360 = globalSpin360.length >= 2 || colorVariants.some(cv => Array.isArray(cv.spin360Urls) && cv.spin360Urls.length >= 2);
+        const hasSpin360 = globalSpin360.length >= 2 || colorVariants.some(cv =>
+            Array.isArray(cv.spin360Groups) && cv.spin360Groups.some(g => g.urls.length >= 2)
+        );
 
         const colorsLabelFromVariants = colorVariants.length > 0
             ? colorVariants.map(c => c.nombre).join(', ')

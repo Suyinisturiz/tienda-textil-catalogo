@@ -839,7 +839,7 @@
         prodUsoInput.value = specs.uso_recomendado || specs.uso || '';
 
         // Filtrar campos estándar de UI, variantes_color y spin_360 para no duplicarlos en la lista de especificaciones libres
-        const reservedKeys = ['genero', 'gender', 'colores', 'colors', 'uso_recomendado', 'uso', 'use', 'variantes_color', 'spin_360'];
+        const reservedKeys = ['genero', 'gender', 'colores', 'colors', 'uso_recomendado', 'uso', 'use', 'variantes_color', 'spin_360', 'spin_360_groups'];
         const customSpecs = {};
         Object.entries(specs).forEach(([k, v]) => {
             if (!reservedKeys.includes(k.toLowerCase().trim())) {
@@ -864,22 +864,40 @@
             cb.checked = selectedSizes.includes(cb.value);
         });
 
-        // Mapear variantes de color y secuencias 360° existentes por URL para restaurar tono, nombre y marca 360°
+        // Mapear variantes de color y secuencias 360° (incluyendo múltiples piezas por color como Pantalón + Camisa)
         const existingVariants = Array.isArray(specs.variantes_color) ? specs.variantes_color : [];
-        const spinUrlSet = new Set(
-            (Array.isArray(specs.spin_360) ? specs.spin_360 : []).map(u => String(u || '').trim()).filter(Boolean)
-        );
+        const spinMetaByUrl = new Map();
+        (Array.isArray(specs.spin_360) ? specs.spin_360 : []).forEach(u => {
+            if (u) spinMetaByUrl.set(String(u).trim(), '');
+        });
         const colorByUrl = new Map();
         existingVariants.forEach(v => {
             if (!v || typeof v !== 'object') return;
             const normalUrls = Array.isArray(v.imageUrls) && v.imageUrls.length > 0
                 ? v.imageUrls
                 : (v.imageUrl ? [v.imageUrl] : []);
-            const spinUrls = Array.isArray(v.spin360Urls) ? v.spin360Urls : [];
-            spinUrls.forEach(su => {
-                if (su) spinUrlSet.add(String(su).trim());
+            const spinUrlsLegacy = Array.isArray(v.spin360Urls) ? v.spin360Urls : [];
+            const spinGroups = Array.isArray(v.spin360Groups) ? v.spin360Groups : [];
+
+            spinUrlsLegacy.forEach(su => {
+                if (su) spinMetaByUrl.set(String(su).trim(), spinMetaByUrl.get(String(su).trim()) || '');
             });
-            [...normalUrls, ...spinUrls].forEach(u => {
+
+            spinGroups.forEach(grp => {
+                if (!grp || !Array.isArray(grp.urls)) return;
+                const grpLabel = String(grp.label || '').trim();
+                grp.urls.forEach(su => {
+                    if (!su) return;
+                    const key = String(su).trim();
+                    spinMetaByUrl.set(key, grpLabel);
+                    colorByUrl.set(key, {
+                        colorName: v.nombre || '',
+                        colorHex: v.hex || '#152942'
+                    });
+                });
+            });
+
+            [...normalUrls, ...spinUrlsLegacy].forEach(u => {
                 if (u) {
                     colorByUrl.set(String(u).trim(), {
                         colorName: v.nombre || '',
@@ -896,6 +914,13 @@
             sortedImgs.forEach((img, idx) => {
                 const cleanUrl = String(img.url_imagen || '').trim();
                 const matchedColor = colorByUrl.get(cleanUrl);
+                const isSpin = spinMetaByUrl.has(cleanUrl);
+                let restoredGroupLabel = isSpin ? (spinMetaByUrl.get(cleanUrl) || '') : '';
+                if (isSpin && !restoredGroupLabel && /camisa|filipina|blusa/i.test(img.alt_text || '')) {
+                    restoredGroupLabel = 'Camisa';
+                } else if (isSpin && !restoredGroupLabel && /pantalon|pantalón|jogger/i.test(img.alt_text || '')) {
+                    restoredGroupLabel = 'Pantalón';
+                }
                 stagedImages.push({
                     id: img.id,
                     isExisting: true,
@@ -906,7 +931,8 @@
                     altText: img.alt_text || '',
                     colorName: matchedColor ? matchedColor.colorName : '',
                     colorHex: matchedColor ? matchedColor.colorHex : '#152942',
-                    isSpin360: spinUrlSet.has(cleanUrl)
+                    isSpin360: isSpin,
+                    spinGroupLabel: restoredGroupLabel
                 });
             });
         }
@@ -1224,6 +1250,14 @@
                 const fileSlug = normalizeSlug(file.name);
                 const matchedExistingColor = existingColors.find(ec => ec.slug && fileSlug.includes(ec.slug));
 
+                let autoSpinLabel = '';
+                if (autoSpin360) {
+                    if (/camisa|filipina|blusa|top|tunic/i.test(fileSlug)) autoSpinLabel = 'Camisa';
+                    else if (/pantalon|jogger|pant/i.test(fileSlug)) autoSpinLabel = 'Pantalón';
+                    else if (/chaqueta|jacket|bata/i.test(fileSlug)) autoSpinLabel = 'Chaqueta';
+                    else if (/short/i.test(fileSlug)) autoSpinLabel = 'Short';
+                }
+
                 stagedImages.push({
                     id: `new-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
                     isExisting: false,
@@ -1235,7 +1269,8 @@
                     isPrincipal: isFirst,
                     colorName: matchedExistingColor ? matchedExistingColor.name : '',
                     colorHex: matchedExistingColor ? matchedExistingColor.hex : '#152942',
-                    isSpin360: autoSpin360
+                    isSpin360: autoSpin360,
+                    spinGroupLabel: autoSpinLabel
                 });
             } catch (err) {
                 console.error('[LOYLIZ Admin] Error comprimiendo imagen:', err);
@@ -1330,6 +1365,15 @@
                     </div>
                 </div>
 
+                <!-- Campo opcional de Pieza 360° (para separar ej. Pantalón y Camisa en el mismo color) -->
+                <div class="spin-group-wrap ${img.isSpin360 ? '' : 'hidden'} px-0.5">
+                    <input type="text"
+                           value="${escapeAttr(img.spinGroupLabel || '')}"
+                           placeholder="Pieza 360° (ej: Camisa, Pantalón)"
+                           title="Si el color tiene más de una prenda en 360°, escribe el nombre de la pieza para agruparlas por separado"
+                           class="img-spin-group w-full px-2 py-1 rounded-lg border border-brand-gold/45 bg-brand-cream/40 text-[10px] font-bold text-brand-navy placeholder:font-normal placeholder:text-gray-400 focus:outline-none focus:border-brand-navy">
+                </div>
+
                 <!-- Selector de Color de la Prenda en esta Foto -->
                 <div class="p-2 rounded-xl bg-gray-50 border border-gray-200/80 space-y-2">
                     <div class="flex items-center gap-1.5">
@@ -1358,6 +1402,7 @@
 
             const hexInput = card.querySelector('.img-color-hex');
             const nameInput = card.querySelector('.img-color-name');
+            const spinGroupInput = card.querySelector('.img-spin-group');
             const previewPill = card.querySelector('.color-preview-pill');
             const previewDot = card.querySelector('.color-preview-dot');
             const previewText = card.querySelector('.color-preview-text');
@@ -1379,6 +1424,12 @@
                 img.colorName = ev.target.value;
                 syncColorUI();
             });
+
+            if (spinGroupInput) {
+                spinGroupInput.addEventListener('input', (ev) => {
+                    img.spinGroupLabel = ev.target.value;
+                });
+            }
 
             card.querySelectorAll('button[data-action="quick-color"]').forEach(qBtn => {
                 qBtn.addEventListener('click', () => {
@@ -1415,6 +1466,7 @@
                         targetItem.colorHex = img.colorHex || '#152942';
                         if (img.isSpin360) {
                             targetItem.isSpin360 = true;
+                            targetItem.spinGroupLabel = img.spinGroupLabel || '';
                         }
                         updatedCount++;
                     }
@@ -1611,12 +1663,14 @@
                     const item = stagedImages[idx];
                     if (item.isExisting && item.id) {
                         const colorTag = (item.colorName || '').trim();
+                        const pieceTag = item.isSpin360 ? (item.spinGroupLabel || '').trim() : '';
+                        const composedAlt = [nombre, colorTag, pieceTag].filter(Boolean).join(' - ');
                         const { error: updErr } = await supabaseClient
                             .from('producto_imagenes')
                             .update({
                                 es_principal: Boolean(item.isPrincipal),
                                 orden: idx + 1,
-                                alt_text: colorTag ? `${nombre} - ${colorTag}` : (item.altText || `${nombre} - Vista ${idx + 1}`)
+                                alt_text: composedAlt || item.altText || `${nombre} - Vista ${idx + 1}`
                             })
                             .eq('id', item.id);
                         if (updErr) console.warn('[LOYLIZ Admin] Error actualizando orden de imagen:', updErr);
@@ -1624,7 +1678,11 @@
                 }
             }
 
-            // Construir variantes_color y secuencias 360° vinculando cada tono con sus URLs finales en Storage
+            // Construir variantes_color y grupos 360° independientes por color (ej. Pantalón + Camisa)
+            const normalizeGroupKey = (label) => String(label || '360')
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || '360';
+
             const variantsMap = new Map();
             const globalSpin360Urls = [];
 
@@ -1646,39 +1704,53 @@
                         nombre: cName,
                         hex: item.colorHex || '#152942',
                         primaryCandidate: item.isPrincipal ? finalUrl : '',
-                        normalUrls: item.isSpin360 ? [] : [finalUrl],
-                        spin360Urls: item.isSpin360 ? [finalUrl] : []
+                        normalUrls: [],
+                        spinGroupsMap: new Map()
                     });
+                }
+
+                const existingVar = variantsMap.get(mapKey);
+                if (item.isSpin360) {
+                    const grpLabel = (item.spinGroupLabel || '').trim() || '360°';
+                    const grpId = normalizeGroupKey(grpLabel);
+                    if (!existingVar.spinGroupsMap.has(grpId)) {
+                        existingVar.spinGroupsMap.set(grpId, {
+                            id: grpId,
+                            label: grpLabel,
+                            urls: []
+                        });
+                    }
+                    const grp = existingVar.spinGroupsMap.get(grpId);
+                    if (!grp.urls.includes(finalUrl)) {
+                        grp.urls.push(finalUrl);
+                    }
                 } else {
-                    const existingVar = variantsMap.get(mapKey);
-                    if (item.isSpin360) {
-                        if (!existingVar.spin360Urls.includes(finalUrl)) {
-                            existingVar.spin360Urls.push(finalUrl);
-                        }
-                    } else {
-                        if (!existingVar.normalUrls.includes(finalUrl)) {
-                            existingVar.normalUrls.push(finalUrl);
-                        }
+                    if (!existingVar.normalUrls.includes(finalUrl)) {
+                        existingVar.normalUrls.push(finalUrl);
                     }
-                    if (item.isPrincipal) {
-                        existingVar.primaryCandidate = finalUrl;
-                    }
+                }
+
+                if (item.isPrincipal) {
+                    existingVar.primaryCandidate = finalUrl;
                 }
             });
 
             const colorVariantsList = Array.from(variantsMap.values()).map(v => {
+                const spinGroups = Array.from(v.spinGroupsMap.values()).filter(g => g.urls.length > 0);
+                const firstGroupUrls = spinGroups.length > 0 ? spinGroups[0].urls : [];
                 const effectiveNormalUrls = v.normalUrls.length > 0
                     ? v.normalUrls
-                    : (v.spin360Urls.length > 0 ? [v.spin360Urls[0]] : []);
-                const coverUrl = v.primaryCandidate || effectiveNormalUrls[0] || v.spin360Urls[0] || '';
+                    : (firstGroupUrls.length > 0 ? [firstGroupUrls[0]] : []);
+                const coverUrl = v.primaryCandidate || effectiveNormalUrls[0] || firstGroupUrls[0] || '';
                 const out = {
                     nombre: v.nombre,
                     hex: v.hex,
                     imageUrl: coverUrl,
                     imageUrls: effectiveNormalUrls
                 };
-                if (v.spin360Urls.length > 0) {
-                    out.spin360Urls = v.spin360Urls;
+                if (spinGroups.length > 0) {
+                    out.spin360Urls = firstGroupUrls;
+                    out.spin360Groups = spinGroups;
                 }
                 return out;
             });

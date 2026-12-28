@@ -18,6 +18,8 @@ let modalHasRealPhotos = false;
 let modalSpinState = {
     active: false,
     frames: [],
+    groupId: '',
+    groupLabel: '360°',
     frameIndex: 0,
     timer: null,
     zoomEnabled: false,
@@ -456,14 +458,17 @@ function setModalSpinFrame(index) {
     }
     if (angleBadge) {
         const deg = Math.round((modalSpinState.frameIndex / total) * 360);
-        angleBadge.textContent = `↻ 360° · ${deg}°`;
+        const prefix = modalSpinState.groupLabel && modalSpinState.groupLabel !== '360°'
+            ? `↻ ${modalSpinState.groupLabel}`
+            : '↻ 360°';
+        angleBadge.textContent = `${prefix} · ${deg}°`;
     }
 }
 
 /**
  * Activa o desactiva el modo Visor 360° dentro del modal
  */
-function setModalSpinMode(enable, frames = [], preserveAngle = false) {
+function setModalSpinMode(enable, frames = [], preserveAngle = false, groupMeta = null) {
     const imgContainer = document.getElementById('modal-image-container');
     const spinControls = document.getElementById('modal-spin-controls');
     const angleBadge = document.getElementById('modal-spin-angle-badge');
@@ -486,6 +491,8 @@ function setModalSpinMode(enable, frames = [], preserveAngle = false) {
         }
         modalSpinState.active = true;
         modalSpinState.frames = frames;
+        modalSpinState.groupId = (groupMeta && groupMeta.id) || '360';
+        modalSpinState.groupLabel = (groupMeta && groupMeta.label) || '360°';
         modalSpinState.zoomEnabled = false;
         modalSpinState.dragging = false;
         if (!preserveAngle) {
@@ -730,7 +737,7 @@ function openProductModal(id) {
         }
     }
 
-    // Precargar imágenes de variantes de color para cambio instantáneo sin parpadeo
+    // Precargar imágenes de variantes de color y portadas 360° para cambio instantáneo sin parpadeo
     if (hasRealPhotos && colorVariants.length > 0) {
         colorVariants.forEach(variant => {
             const urls = Array.isArray(variant.imageUrls) && variant.imageUrls.length > 0
@@ -741,54 +748,60 @@ function openProductModal(id) {
                 const preloader = new Image();
                 preloader.src = url;
             });
-            if (Array.isArray(variant.spin360Urls) && variant.spin360Urls[0]) {
-                const spinThumbPreloader = new Image();
-                spinThumbPreloader.src = variant.spin360Urls[0];
-            }
+            const groups = Array.isArray(variant.spin360Groups) ? variant.spin360Groups : [];
+            groups.forEach(g => {
+                if (g && Array.isArray(g.urls) && g.urls[0]) {
+                    const spinThumbPreloader = new Image();
+                    spinThumbPreloader.src = g.urls[0];
+                }
+            });
         });
     }
 
-    // Helpers para obtener las fotos normales y la secuencia 360° pertenecientes al color activo
+    // Helpers para obtener las fotos normales y los grupos 360° del color activo
     function getVariantImages(variant) {
         if (!variant) return allImgs;
         if (Array.isArray(variant.imageUrls) && variant.imageUrls.length > 0) {
             return variant.imageUrls;
         }
-        if (Array.isArray(variant.spin360Urls) && variant.spin360Urls.length >= 2) {
+        if (Array.isArray(variant.spin360Groups) && variant.spin360Groups.some(g => g.urls.length >= 2)) {
             return [];
         }
         return variant.imageUrl ? [variant.imageUrl] : allImgs;
     }
 
-    function getVariantSpinFrames(variant) {
+    function getVariantSpinGroups(variant) {
+        if (variant && Array.isArray(variant.spin360Groups) && variant.spin360Groups.length > 0) {
+            return variant.spin360Groups.filter(g => g && Array.isArray(g.urls) && g.urls.length >= 2);
+        }
         if (variant && Array.isArray(variant.spin360Urls) && variant.spin360Urls.length >= 2) {
-            return variant.spin360Urls;
+            return [{ id: '360', label: '360°', urls: variant.spin360Urls }];
         }
         if (!variant && Array.isArray(item.spin360Urls) && item.spin360Urls.length >= 2) {
-            return item.spin360Urls;
+            return [{ id: '360', label: '360°', urls: item.spin360Urls }];
         }
         return [];
     }
 
     // Estado de la vista actual: fotos normales (`activeViewIndex`) o secuencia 360° (`modalSpinState.active`)
     const initialThumbs = initialVariant ? getVariantImages(initialVariant) : allImgs;
-    const initialSpinFrames = getVariantSpinFrames(initialVariant);
+    const initialSpinGroups = getVariantSpinGroups(initialVariant);
     let activeViewIndex = Math.max(0, initialThumbs.indexOf(initialImgUrl));
 
-    // Renderizar tira de miniaturas filtrada al color activo + miniatura especial 360° si existe
-    function renderModalThumbnails(imgsToShow, spinFrames, activeSrc, spinActive) {
+    // Renderizar tira de miniaturas filtrada al color activo + 1 miniatura por cada pieza 360° (ej: Pantalón + Camisa)
+    function renderModalThumbnails(imgsToShow, spinGroups, activeSrc, activeSpinGroupId) {
         if (!galleryContainer) return;
         galleryContainer.innerHTML = '';
 
         const uniqueImgs = Array.isArray(imgsToShow) ? imgsToShow.filter(Boolean) : [];
-        const hasSpin = Array.isArray(spinFrames) && spinFrames.length >= 2;
-        const totalThumbCount = uniqueImgs.length + (hasSpin ? 1 : 0);
+        const validGroups = Array.isArray(spinGroups) ? spinGroups.filter(g => g && Array.isArray(g.urls) && g.urls.length >= 2) : [];
+        const totalThumbCount = uniqueImgs.length + validGroups.length;
 
         if (hasRealPhotos && totalThumbCount > 1) {
             galleryContainer.classList.remove('hidden');
 
             uniqueImgs.forEach((imgSrc, idx) => {
-                const isActiveThumb = !spinActive && imgSrc === activeSrc;
+                const isActiveThumb = !activeSpinGroupId && imgSrc === activeSrc;
                 const thumb = document.createElement('button');
                 thumb.type = 'button';
                 thumb.dataset.imgSrc = imgSrc;
@@ -803,35 +816,38 @@ function openProductModal(id) {
                     activeViewIndex = idx;
                     setModalSpinMode(false);
                     switchModalImage(imgSrc, `${nombre} vista ${idx + 1}`);
-                    renderModalThumbnails(uniqueImgs, spinFrames, imgSrc, false);
+                    renderModalThumbnails(uniqueImgs, validGroups, imgSrc, '');
                 });
 
                 galleryContainer.appendChild(thumb);
             });
 
-            if (hasSpin) {
+            validGroups.forEach(group => {
+                const isActiveGroup = activeSpinGroupId === group.id;
+                const badgeText = group.label && group.label !== '360°' ? `↻ ${group.label}` : '↻ 360°';
                 const spinThumb = document.createElement('button');
                 spinThumb.type = 'button';
-                spinThumb.dataset.spin360 = 'true';
+                spinThumb.dataset.spinGroup = group.id;
                 spinThumb.setAttribute('role', 'tab');
-                spinThumb.setAttribute('aria-label', `Ver vista giratoria 360° de ${nombre}`);
-                spinThumb.className = spinActive
+                spinThumb.setAttribute('aria-label', `Ver vista giratoria 360° de ${group.label} (${nombre})`);
+                spinThumb.title = `${group.label} · Vista giratoria 360°`;
+                spinThumb.className = isActiveGroup
                     ? 'relative w-14 h-14 rounded-xl overflow-hidden border-2 border-[#D48C95] ring-2 ring-[#D48C95]/40 shadow-sm opacity-100 transition-all shrink-0 cursor-pointer'
                     : 'relative w-14 h-14 rounded-xl overflow-hidden border-2 border-gray-200 hover:border-brand-navy opacity-80 hover:opacity-100 transition-all shrink-0 cursor-pointer';
                 spinThumb.innerHTML = `
-                    <img src="${spinFrames[0]}" alt="${nombre} 360°" onerror="this.onerror=null; this.src='${fallbackPlaceholder}';" class="w-full h-full object-cover object-top">
-                    <span class="absolute inset-x-0 bottom-0 bg-brand-navy/90 text-brand-gold text-[9px] font-extrabold tracking-tight text-center py-0.5 leading-none">
-                        ↻ 360°
+                    <img src="${group.urls[0]}" alt="${nombre} ${group.label} 360°" onerror="this.onerror=null; this.src='${fallbackPlaceholder}';" class="w-full h-full object-cover object-top">
+                    <span class="absolute inset-x-0 bottom-0 bg-brand-navy/90 text-brand-gold text-[8.5px] font-extrabold tracking-tight text-center py-0.5 leading-none truncate px-0.5">
+                        ${badgeText}
                     </span>
                 `;
 
                 spinThumb.addEventListener('click', () => {
-                    setModalSpinMode(true, spinFrames, false);
-                    renderModalThumbnails(uniqueImgs, spinFrames, '', true);
+                    setModalSpinMode(true, group.urls, false, group);
+                    renderModalThumbnails(uniqueImgs, validGroups, '', group.id);
                 });
 
                 galleryContainer.appendChild(spinThumb);
-            }
+            });
         } else {
             galleryContainer.classList.add('hidden');
         }
@@ -865,13 +881,15 @@ function openProductModal(id) {
                     });
 
                     const variantImgs = getVariantImages(variant);
-                    const variantSpin = getVariantSpinFrames(variant);
+                    const variantSpinGroups = getVariantSpinGroups(variant);
 
-                    // Si el usuario estaba girando la pieza en 360° (o este color solo tiene 360°),
-                    // conservar el modo 360° y el ÁNGULO EXACTO actual al cambiar de color
-                    if ((modalSpinState.active && variantSpin.length >= 2) || (variantImgs.length === 0 && variantSpin.length >= 2)) {
-                        setModalSpinMode(true, variantSpin, true);
-                        renderModalThumbnails(variantImgs, variantSpin, '', true);
+                    // Si el usuario estaba girando una pieza en 360° (ej. Camisa o Pantalón),
+                    // conservar ESA MISMA PIEZA y el ÁNGULO EXACTO actual al cambiar de color
+                    if ((modalSpinState.active && variantSpinGroups.length > 0) || (variantImgs.length === 0 && variantSpinGroups.length > 0)) {
+                        const matchedGroup = variantSpinGroups.find(g => g.id === modalSpinState.groupId)
+                            || variantSpinGroups[0];
+                        setModalSpinMode(true, matchedGroup.urls, modalSpinState.active, matchedGroup);
+                        renderModalThumbnails(variantImgs, variantSpinGroups, '', matchedGroup.id);
                     } else {
                         setModalSpinMode(false);
                         const targetIdx = variantImgs.length > 0
@@ -879,7 +897,7 @@ function openProductModal(id) {
                             : 0;
                         const targetImg = variantImgs[targetIdx] || variant.imageUrl;
                         switchModalImage(targetImg, `${nombre} - ${variant.nombre}`);
-                        renderModalThumbnails(variantImgs, variantSpin, targetImg, false);
+                        renderModalThumbnails(variantImgs, variantSpinGroups, targetImg, '');
                     }
                     updateModalWhatsappLink();
                 });
@@ -892,12 +910,13 @@ function openProductModal(id) {
     }
 
     // Estado inicial: si no hay fotos planas pero sí secuencia 360°, abrir directo en Visor 360°
-    if (initialThumbs.length === 0 && initialSpinFrames.length >= 2) {
-        setModalSpinMode(true, initialSpinFrames, false);
-        renderModalThumbnails(initialThumbs, initialSpinFrames, '', true);
+    if (initialThumbs.length === 0 && initialSpinGroups.length > 0) {
+        const firstGroup = initialSpinGroups[0];
+        setModalSpinMode(true, firstGroup.urls, false, firstGroup);
+        renderModalThumbnails(initialThumbs, initialSpinGroups, '', firstGroup.id);
     } else {
         setModalSpinMode(false);
-        renderModalThumbnails(initialThumbs, initialSpinFrames, initialImgUrl, false);
+        renderModalThumbnails(initialThumbs, initialSpinGroups, initialImgUrl, '');
     }
 
     // Deep-Link Dinámico de Cotización hacia WhatsApp oficial
