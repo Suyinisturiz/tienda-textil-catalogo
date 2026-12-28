@@ -191,18 +191,19 @@ function renderCatalog(items) {
                              class="w-full h-full object-cover object-top absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
                     ` : ''}
 
-                    ${hasGallery ? `
-                        <span class="absolute top-3 right-3 bg-brand-navy/85 backdrop-blur-sm text-brand-gold text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 z-10 shadow-sm border border-brand-gold/30">
-                            <i data-lucide="camera" class="w-3 h-3 text-brand-gold"></i> ${hasColorVariants ? `${colorVariants.length} colores` : `${item.images.length} vistas`}
-                        </span>
-                    ` : ''}
-
                     <div class="absolute inset-0 bg-brand-navy/10 group-hover:bg-brand-navy/0 transition-colors pointer-events-none"></div>
 
-                    <!-- Badge de Categoría / Rubro Oficial -->
-                    <span class="absolute top-3 left-3 bg-brand-navy/90 backdrop-blur-sm text-brand-gold text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-md z-10 shadow-sm">
-                        ${item.rubroLabel}
-                    </span>
+                    <!-- Barra superior de badges (sin solapamiento entre categoría y vistas/colores) -->
+                    <div class="absolute top-3 inset-x-3 flex items-start justify-between gap-2 z-10 pointer-events-none">
+                        <span class="bg-brand-navy/90 backdrop-blur-sm text-brand-gold text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-md shadow-sm truncate min-w-0">
+                            ${item.rubroLabel}
+                        </span>
+                        ${hasGallery ? `
+                            <span class="bg-brand-navy/85 backdrop-blur-sm text-brand-gold text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1 shadow-sm border border-brand-gold/30 whitespace-nowrap shrink-0">
+                                <i data-lucide="camera" class="w-3 h-3 text-brand-gold"></i> ${hasColorVariants ? `${colorVariants.length} colores` : `${item.images.length} vistas`}
+                            </span>
+                        ` : ''}
+                    </div>
 
                     <!-- Acción Rápida en Hover -->
                     <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-brand-navy/30 z-10">
