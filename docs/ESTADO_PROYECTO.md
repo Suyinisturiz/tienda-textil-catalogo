@@ -1,6 +1,6 @@
 # Estado del Proyecto & Bitácora Multi-Equipo (Handoff)
 
-> **Última actualización:** 2026-12-17  
+> **Última actualización:** 2026-12-28  
 > **Rama activa:** `main`  
 > **Propósito:** Mantener el hilo exacto del proyecto al cambiar entre equipos (oficina, casa, laptop).
 
@@ -28,7 +28,27 @@ npx http-server -p 8080 -c-1
 
 ---
 
-## 2. Completado recientemente (2026-12-17)
+## 2. Completado recientemente (2026-12-28)
+
+### A. Visor Interactivo 360° Multi-Color y Multi-Pieza en el Catálogo (`index.html`, `admin.html`, `css/styles.css`, `js/main.js`, `js/admin.js`, `js/catalog-service.js`)
+- **Sin migraciones SQL:** Soporte completo de secuencias giratorias `360°` guardadas en `productos.especificaciones.variantes_color[].spin360Groups` (`[{ id, label, urls }]`) y retrocompatible con `spin360Urls` / `spin_360`.
+- **Múltiples piezas 360° por color:** Un mismo modelo (como **Set Clínico Tokio `LLZ-MED-96`**) muestra miniaturas independientes por color (**Modelo**, **`↻ Pantalón`** y **`↻ Camisa`**). Al cambiar entre colores (*Verde Oliva*, *Azul Marino*, *Rosa Quirúrgico*), el modal conserva **tanto la pieza activa como el ángulo exacto de rotación**.
+- **Visor 360° integrado en el modal:** Arrastre horizontal con mouse o táctil, botón **`Giro auto`**, indicador de ángulo (`↻ Camisa · 180°`) y modo **`Acercar · Zoom`** (2.05×) en cualquier ángulo.
+- **Automatización por lotes en `admin.html`:** Ordenamiento numérico automático de archivos (`01..08`), auto-detección de `↻ 360°`, pieza (`Camisa` / `Pantalón`) y color RGB existente por nombre de archivo, botón **`Aplicar a fotos sin color`** y preservación atómica de `variantes_color` durante subidas largas.
+- **48 vistas 360° generadas y calibradas (CIELAB) para Set Clínico Tokio (`LLZ-MED-96`):**
+  - `img/productos/pantalon-tokio-360/{verde-oliva,azul-marino,rosa-quirurgico}/` (24 imágenes, 8 ángulos × 3 colores).
+  - `img/productos/camisa-tokio-360/{verde-oliva,azul-marino,rosa-quirurgico}/` (24 imágenes, 8 ángulos × 3 colores).
+
+### B. Pulido UX/UI en Catálogo, Móvil y Caché (`index.html`, `js/main.js`, `js/catalog-service.js`)
+- **Mapeo de *slugs* de categorías (`resolveCategorySlug`):** Resuelto desfase entre tarjetas de portada (`sanitarios`, `deportivos`, `casual`, `franelas`, `infantil`) y *slugs* reales en Supabase (`sanitaria`, `deportiva-lvbp`, `tematica-casual`, `basicos-premium`, `infantil-juvenil`).
+- **Miniaturas filtradas por color y conservación de vista:** El modal muestra únicamente las vistas del color seleccionado y mantiene la vista activa al cambiar de tono.
+- **Encuadre y etiquetas mejoradas:** Prenda completa sin recorte por defecto (`object-contain` sobre fondo marfil `#f5efe8`), etiqueta clara **`Acercar · Zoom`** y separación flex en badges superiores de tarjetas para evitar solapamientos.
+- **Optimización del modal en móvil:** Imagen equilibrada a `32dvh` (máx. `265px`) para triplicar el espacio de lectura de la ficha técnica manteniendo la prenda completa a la vista al cambiar colores.
+- **Caché sincronizada entre pestañas (`v3`, TTL 45 s):** Invalidación vía `localStorage` (`loyliz_cache_bust_ts`) para reflejar cambios del admin de inmediato.
+
+---
+
+## 2B. Completado anteriormente (2026-12-17)
 
 ### A. Gestor en Vivo del Carrusel Hero (`admin.html`, `js/admin.js`, `js/hero-carousel.js`)
 - **Sin migraciones SQL:** Configuración guardada en `catalogo-loyliz/hero/slides.json` dentro de Supabase Storage.
@@ -76,16 +96,17 @@ npx http-server -p 8080 -c-1
 
 ## 4. Pendientes sugeridos para la próxima sesión
 
-1. **Terminar de cargar fotografías reales de taller desde `admin.html`:**
-   - Completar las fotos del **Carrusel Hero** y de las **6 Líneas de Confección** (ahora editables directamente desde el panel sin tocar código).
-   - Reemplazar las fotos de stock en `#calidad` si se requiere.
+1. **Seguir cargando modelos reales de cada línea en `admin.html`:**
+   - **Set Clínico Tokio (`LLZ-MED-96`)** ya quedó publicado en *Línea Sanitaria & Quirúrgica* con sus 3 colores + vistas 360° de pantalón y camisa.
+   - Continuar con las demás líneas (*Jerseys Deportivos LVBP*, *Colecciones Temáticas & Casual*, *Franelas & Básicos Premium*, *Uniformes Corporativos*, *Infantil & Juvenil*).
 2. **Publicar el Sweater Hoodie Hello Kitty con variantes de color en `admin.html`:**
    - Subir las 4 fotos **Fucsia** (`#C91B62`) y las 4 fotos **Blanco Puro** desde `img/productos/sweater-hello-kitty-blanco/` (`#F8FAFC`).
-   - Verificar las bolitas de color en `index.html` (tarjeta + modal + WhatsApp).
-3. **Limpiar registros de prueba en Supabase (`admin.html`):**
-   - Eliminar o editar modelos de prueba si aún quedan y verificar los productos activos.
-4. **Limpieza opcional del repositorio:**
-   - Revisar y eliminar la carpeta duplicada `img/productos/sweater-snoopy/Logos/` (ya no está referenciada; los logos oficiales viven en `img/logos/`).
+3. **Terminar de personalizar fotografías reales de portada desde `admin.html`:**
+   - Revisar fotos definitivas del **Carrusel Hero**, de las **6 Líneas de Confección** y reemplazar fotos de stock en `#calidad` si se requiere.
+4. **Limpiar registros de prueba en Supabase (`admin.html`):**
+   - Eliminar o reemplazar modelos de prueba restantes (ej. `LLZ-KID-58`, `LLZ-BAS-29`) cuando se carguen prendas reales de esas líneas.
+5. **Limpieza opcional del repositorio:**
+   - Revisar y eliminar la carpeta duplicada `img/productos/sweater-snoopy/Logos/` (los logos oficiales viven en `img/logos/`).
 
 ---
 
