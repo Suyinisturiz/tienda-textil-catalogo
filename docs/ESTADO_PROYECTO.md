@@ -1,6 +1,6 @@
 # Estado del Proyecto & Bitácora Multi-Equipo (Handoff)
 
-> **Última actualización:** 2026-12-28  
+> **Última actualización:** 2026-12-29  
 > **Rama activa:** `main`  
 > **Propósito:** Mantener el hilo exacto del proyecto al cambiar entre equipos (oficina, casa, laptop).
 
@@ -28,7 +28,22 @@ npx http-server -p 8080 -c-1
 
 ---
 
-## 2. Completado recientemente (2026-12-28)
+## 2. Completado recientemente (2026-12-29)
+
+### A. Pulido del Modal, Visor 360° y Tarjetas del Catálogo (`index.html`, `js/main.js`)
+- **Tarjetas del catálogo más limpias:** Categoría superior sin competencia de badges, se oculta `N colores` cuando hay *swatches* y se reubica `↻ 360°` en la esquina inferior derecha.
+- **Esquina inferior derecha del modal libre para isotipo LOYLIZ:** Botón `Acercar · Zoom` movido a la esquina inferior izquierda junto a `↔ Gira`.
+- **Visor 360° 100% manual y limpio:** Eliminados el botón/lógica de `Giro auto` y el indicador superior derecho de ángulo (`↻ 360° · 0°`).
+- **Fondo difuminado automático (`#modal-image-backdrop`):** Funde bordes de fotos con distintos colores o sombreados de estudio sin recortar la prenda ni el isotipo.
+- **Altura de imagen estable al cambiar de color:** La tira de miniaturas se mantiene visible incluso cuando un color tiene una sola foto (`totalThumbCount >= 1`), evitando saltos de tamaño.
+
+### B. Barra de Acciones por Lote en Panel Admin (`admin.html`, `js/admin.js`)
+- **Selección múltiple con Shift + clic:** Checkbox en cada miniatura y accesos rápidos (`Todas`, `Sin color`, `Ninguna`, `Eliminar seleccionadas`), reemplazando el botón confuso `Aplicar a fotos sin color`.
+- **Asignación en lote:** Permite aplicar color, marcar/quitar `↻ 360°` y asignar el nombre de pieza (`Camisa`, `Pantalón`, etc.) a todas las fotos seleccionadas en un clic.
+
+---
+
+## 2A. Completado anteriormente (2026-12-28)
 
 ### A. Visor Interactivo 360° Multi-Color y Multi-Pieza en el Catálogo (`index.html`, `admin.html`, `css/styles.css`, `js/main.js`, `js/admin.js`, `js/catalog-service.js`)
 - **Sin migraciones SQL:** Soporte completo de secuencias giratorias `360°` guardadas en `productos.especificaciones.variantes_color[].spin360Groups` (`[{ id, label, urls }]`) y retrocompatible con `spin360Urls` / `spin_360`.

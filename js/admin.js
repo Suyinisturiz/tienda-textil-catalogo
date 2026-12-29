@@ -142,7 +142,8 @@
 
     let categoriesList = [];
     let productsList = [];
-    let stagedImages = []; // Array de { id, file, blob, previewUrl, originalSize, compressedSize, isPrincipal, isExisting, url, storagePath }
+    let stagedImages = []; // Array de { id, file, blob, previewUrl, originalSize, compressedSize, isPrincipal, isExisting, url, storagePath, selected }
+    let lastSelectedImageIndex = null;
     let deletedImageIds = [];
     let deletedImagePaths = [];
 
@@ -1299,9 +1300,12 @@
         }
 
         stagedImages.forEach((img, idx) => {
+            const isSelected = Boolean(img.selected);
             const card = document.createElement('div');
-            card.className = `relative rounded-2xl overflow-hidden border-2 transition-all p-2 bg-white shadow-xs group flex flex-col gap-2 ${
-                img.isPrincipal ? 'border-brand-gold ring-2 ring-brand-gold/40' : 'border-gray-200'
+            card.className = `relative rounded-2xl overflow-hidden border-2 transition-all p-2 shadow-xs group flex flex-col gap-2 ${
+                isSelected
+                    ? 'border-brand-navy ring-2 ring-brand-navy/25 bg-brand-cream/25'
+                    : (img.isPrincipal ? 'border-brand-gold ring-2 ring-brand-gold/40 bg-white' : 'border-gray-200 bg-white')
             }`;
 
             let sizePill = '';
@@ -1328,9 +1332,15 @@
             card.innerHTML = `
                 <div class="h-36 rounded-xl overflow-hidden bg-gray-100 relative">
                     <img src="${img.previewUrl}" alt="Foto ${idx + 1}" class="w-full h-full object-cover object-top">
+                    <!-- Checkbox de Selección para Acciones por Lote -->
+                    <label class="absolute top-1.5 left-1.5 z-10 w-6 h-6 rounded-lg flex items-center justify-center cursor-pointer backdrop-blur-sm transition ${
+                        isSelected ? 'bg-brand-navy text-white shadow' : 'bg-white/90 text-brand-navy hover:bg-white shadow-sm'
+                    }" title="Seleccionar para editar en lote (Shift + clic para rango)">
+                        <input type="checkbox" data-action="select-thumb" ${isSelected ? 'checked' : ''} class="w-3.5 h-3.5 accent-brand-navy cursor-pointer">
+                    </label>
                     <!-- Botón Estrella para Foto Principal -->
                     <button type="button" data-action="set-principal" data-index="${idx}"
-                            class="absolute top-1.5 left-1.5 p-1.5 rounded-lg backdrop-blur-sm transition ${
+                            class="absolute top-1.5 left-9 p-1.5 rounded-lg backdrop-blur-sm transition ${
                                 img.isPrincipal ? 'bg-brand-navy text-brand-gold shadow' : 'bg-black/45 text-white/85 hover:text-white'
                             }" title="${img.isPrincipal ? 'Foto Principal Oficial' : 'Marcar como Foto Principal'}">
                         <i data-lucide="star" class="w-3.5 h-3.5 ${img.isPrincipal ? 'fill-brand-gold' : ''}"></i>
@@ -1393,19 +1403,33 @@
                         <button type="button" data-action="clear-color" title="Quitar color de esta foto"
                                 class="text-[10px] text-gray-400 hover:text-rose-600 font-bold px-1">✕</button>
                     </div>
-                    <button type="button" data-action="apply-batch" title="Copiar este color y estado 360° a todas las fotos que aún no tienen color"
-                            class="w-full py-1 px-2 rounded-lg bg-white hover:bg-brand-cream/70 border border-brand-gold/35 text-[10px] font-bold text-brand-navy transition flex items-center justify-center gap-1">
-                        <span>Aplicar a fotos sin color</span>
-                    </button>
                 </div>
             `;
 
+            const selectCheckbox = card.querySelector('input[data-action="select-thumb"]');
             const hexInput = card.querySelector('.img-color-hex');
             const nameInput = card.querySelector('.img-color-name');
             const spinGroupInput = card.querySelector('.img-spin-group');
             const previewPill = card.querySelector('.color-preview-pill');
             const previewDot = card.querySelector('.color-preview-dot');
             const previewText = card.querySelector('.color-preview-text');
+
+            if (selectCheckbox) {
+                selectCheckbox.addEventListener('click', (ev) => {
+                    const checked = ev.target.checked;
+                    if (ev.shiftKey && lastSelectedImageIndex !== null && lastSelectedImageIndex < stagedImages.length) {
+                        const start = Math.min(lastSelectedImageIndex, idx);
+                        const end = Math.max(lastSelectedImageIndex, idx);
+                        for (let i = start; i <= end; i++) {
+                            stagedImages[i].selected = checked;
+                        }
+                    } else {
+                        img.selected = checked;
+                    }
+                    lastSelectedImageIndex = idx;
+                    renderStagedImages();
+                });
+            }
 
             function syncColorUI() {
                 const nameVal = (img.colorName || '').trim();
@@ -1452,33 +1476,6 @@
                 renderStagedImages();
             });
 
-            card.querySelector('button[data-action="apply-batch"]').addEventListener('click', () => {
-                const srcName = (img.colorName || '').trim();
-                if (!srcName) {
-                    showToast('Escribe primero el nombre del color en esta foto para aplicarlo al lote.', 'warning');
-                    nameInput.focus();
-                    return;
-                }
-                let updatedCount = 0;
-                stagedImages.forEach((targetItem, tIdx) => {
-                    if (tIdx !== idx && !(targetItem.colorName || '').trim()) {
-                        targetItem.colorName = srcName;
-                        targetItem.colorHex = img.colorHex || '#152942';
-                        if (img.isSpin360) {
-                            targetItem.isSpin360 = true;
-                            targetItem.spinGroupLabel = img.spinGroupLabel || '';
-                        }
-                        updatedCount++;
-                    }
-                });
-                if (updatedCount === 0) {
-                    showToast('No hay fotos vacías sin color en este momento.', 'info');
-                } else {
-                    renderStagedImages();
-                    showToast(`Color "${srcName}"${img.isSpin360 ? ' + ↻ 360°' : ''} aplicado a ${updatedCount} foto(s).`, 'success');
-                }
-            });
-
             card.querySelector('button[data-action="set-principal"]').addEventListener('click', () => {
                 stagedImages.forEach((item, i) => { item.isPrincipal = (i === idx); });
                 renderStagedImages();
@@ -1492,14 +1489,159 @@
                         deletedImagePaths.push(extractStoragePath(removed.url));
                     }
                 }
+                lastSelectedImageIndex = null;
                 renderStagedImages();
             });
 
             stagedImagesGrid.appendChild(card);
         });
 
+        updateBatchToolbarUI();
         if (window.lucide) lucide.createIcons();
     }
+
+    // ========================================================================
+    // BARRA DE ACCIONES POR LOTE (SELECCIÓN MÚLTIPLE + COLOR + CONJUNTO 360°)
+    // ========================================================================
+    function updateBatchToolbarUI() {
+        const selectedCount = stagedImages.filter(img => img.selected).length;
+        const countBadge = document.getElementById('batch-selected-count');
+        const applyBtn = document.getElementById('btn-batch-apply');
+        const applyLabel = document.getElementById('btn-batch-apply-label');
+        const deleteBtn = document.getElementById('btn-batch-delete');
+
+        if (countBadge) {
+            countBadge.textContent = selectedCount === 1 ? '1 seleccionada' : `${selectedCount} seleccionadas`;
+        }
+        if (applyBtn) applyBtn.disabled = selectedCount === 0;
+        if (applyLabel) {
+            applyLabel.textContent = selectedCount > 0 ? `Aplicar a ${selectedCount} seleccionadas` : 'Aplicar a seleccionadas';
+        }
+        if (deleteBtn) deleteBtn.disabled = selectedCount === 0;
+    }
+
+    (function initBatchToolbar() {
+        const btnAll = document.getElementById('btn-batch-select-all');
+        const btnUncolored = document.getElementById('btn-batch-select-uncolored');
+        const btnNone = document.getElementById('btn-batch-select-none');
+        const btnDelete = document.getElementById('btn-batch-delete');
+        const btnApply = document.getElementById('btn-batch-apply');
+        const batchHex = document.getElementById('batch-color-hex');
+        const batchName = document.getElementById('batch-color-name');
+        const batchQuickWrap = document.getElementById('batch-quick-colors');
+        const batchSpinAction = document.getElementById('batch-spin-action');
+        const batchSpinLabel = document.getElementById('batch-spin-label');
+
+        if (batchQuickWrap && QUICK_TEXTILE_COLORS) {
+            batchQuickWrap.innerHTML = QUICK_TEXTILE_COLORS.map(preset => `
+                <button type="button"
+                        data-hex="${preset.hex}"
+                        data-name="${escapeAttr(preset.name)}"
+                        title="${escapeAttr(preset.name)}"
+                        class="w-4 h-4 rounded-full border border-gray-300 hover:scale-125 transition-transform shrink-0 cursor-pointer"
+                        style="background-color: ${preset.hex};"></button>
+            `).join('');
+            batchQuickWrap.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (batchHex) batchHex.value = btn.dataset.hex;
+                    if (batchName) batchName.value = btn.dataset.name;
+                });
+            });
+        }
+
+        if (batchSpinAction && batchSpinLabel) {
+            batchSpinAction.addEventListener('change', () => {
+                const isEnable = batchSpinAction.value === 'enable';
+                batchSpinLabel.classList.toggle('hidden', !isEnable);
+                if (isEnable) batchSpinLabel.focus();
+            });
+        }
+
+        if (btnAll) {
+            btnAll.addEventListener('click', () => {
+                stagedImages.forEach(img => { img.selected = true; });
+                renderStagedImages();
+            });
+        }
+
+        if (btnUncolored) {
+            btnUncolored.addEventListener('click', () => {
+                stagedImages.forEach(img => { img.selected = !(img.colorName || '').trim(); });
+                renderStagedImages();
+            });
+        }
+
+        if (btnNone) {
+            btnNone.addEventListener('click', () => {
+                stagedImages.forEach(img => { img.selected = false; });
+                lastSelectedImageIndex = null;
+                renderStagedImages();
+            });
+        }
+
+        if (btnApply) {
+            btnApply.addEventListener('click', () => {
+                const targets = stagedImages.filter(img => img.selected);
+                if (targets.length === 0) {
+                    showToast('Selecciona al menos una foto primero.', 'warning');
+                    return;
+                }
+                const colorNameVal = batchName ? batchName.value.trim() : '';
+                const colorHexVal = batchHex ? batchHex.value : '#152942';
+                const spinAction = batchSpinAction ? batchSpinAction.value : 'keep';
+                const spinLabelVal = batchSpinLabel ? batchSpinLabel.value.trim() : '';
+
+                if (!colorNameVal && spinAction === 'keep') {
+                    showToast('Indica un color o elige una acción de 360° para aplicar al lote.', 'warning');
+                    return;
+                }
+
+                targets.forEach(img => {
+                    if (colorNameVal) {
+                        img.colorName = colorNameVal;
+                        img.colorHex = colorHexVal;
+                    }
+                    if (spinAction === 'enable') {
+                        img.isSpin360 = true;
+                        img.spinGroupLabel = spinLabelVal;
+                    } else if (spinAction === 'disable') {
+                        img.isSpin360 = false;
+                        img.spinGroupLabel = '';
+                    }
+                });
+
+                const summary = [];
+                if (colorNameVal) summary.push(`Color "${colorNameVal}"`);
+                if (spinAction === 'enable') summary.push(`↻ 360°${spinLabelVal ? ` (${spinLabelVal})` : ''}`);
+                if (spinAction === 'disable') summary.push('Sin 360°');
+
+                renderStagedImages();
+                showToast(`${summary.join(' + ')} aplicado a ${targets.length} foto(s).`, 'success');
+            });
+        }
+
+        if (btnDelete) {
+            btnDelete.addEventListener('click', () => {
+                const selectedCount = stagedImages.filter(img => img.selected).length;
+                if (selectedCount === 0) return;
+                const remaining = [];
+                stagedImages.forEach(img => {
+                    if (img.selected) {
+                        if (img.isExisting && img.id) {
+                            deletedImageIds.push(img.id);
+                            if (img.url) deletedImagePaths.push(extractStoragePath(img.url));
+                        }
+                    } else {
+                        remaining.push(img);
+                    }
+                });
+                stagedImages = remaining;
+                lastSelectedImageIndex = null;
+                renderStagedImages();
+                showToast(`${selectedCount} foto(s) eliminada(s) del lote.`, 'info');
+            });
+        }
+    })();
 
     // ========================================================================
     // ENVÍO DEL FORMULARIO: REGISTRAR / EDITAR MODELO

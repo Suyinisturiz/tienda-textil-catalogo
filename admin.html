@@ -429,16 +429,68 @@
                             </p>
                         </div>
 
-                        <!-- Galería de Miniaturas Preparadas / Subidas con Selector de Color -->
-                        <div id="staged-images-container" class="hidden space-y-2.5">
+                        <!-- Galería de Miniaturas Preparadas / Subidas con Selección Múltiple y Barra de Lote -->
+                        <div id="staged-images-container" class="hidden space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">
-                                    Fotos seleccionadas (Estrella = portada · Opcional: asigna un color a cada foto):
+                                    Fotos del modelo (★ = portada · Marca casillas para editar en lote):
                                 </span>
-                                <span class="text-[10px] font-semibold text-brand-goldHover bg-brand-cream/80 px-2.5 py-1 rounded-full border border-brand-gold/30">
-                                    Tip: Activa ↻ 360° en las fotos de giro y usa «Aplicar a vacías» para rellenar un lote en 1 clic
+                                <span class="text-[10px] font-medium text-gray-400">
+                                    Tip: Usa <kbd class="px-1 py-0.5 bg-gray-100 border border-gray-200 rounded text-[9px] font-mono text-gray-600">Shift</kbd> + clic para seleccionar un rango
                                 </span>
                             </div>
+
+                            <!-- Barra de Acciones por Lote (Color + Conjunto 360° + Pieza) -->
+                            <div id="batch-toolbar" class="p-3 rounded-2xl bg-brand-cream/45 border border-brand-gold/40 space-y-2.5">
+                                <!-- Fila 1: Selección rápida y contador -->
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span id="batch-selected-count" class="inline-flex items-center px-2.5 py-1 rounded-full bg-brand-navy text-brand-gold text-[10px] font-extrabold tracking-wide">
+                                            0 seleccionadas
+                                        </span>
+                                        <button type="button" id="btn-batch-select-all" class="px-2.5 py-1 rounded-lg bg-white hover:bg-gray-50 border border-gray-200 text-[10px] font-bold text-brand-navy transition cursor-pointer">
+                                            Todas
+                                        </button>
+                                        <button type="button" id="btn-batch-select-uncolored" class="px-2.5 py-1 rounded-lg bg-white hover:bg-gray-50 border border-gray-200 text-[10px] font-bold text-brand-navy transition cursor-pointer">
+                                            Sin color
+                                        </button>
+                                        <button type="button" id="btn-batch-select-none" class="px-2.5 py-1 rounded-lg bg-white hover:bg-gray-50 border border-gray-200 text-[10px] font-bold text-gray-500 hover:text-brand-navy transition cursor-pointer">
+                                            Ninguna
+                                        </button>
+                                    </div>
+                                    <button type="button" id="btn-batch-delete" disabled class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 disabled:opacity-40 disabled:cursor-not-allowed text-[10px] font-bold flex items-center gap-1 transition cursor-pointer">
+                                        <i data-lucide="trash-2" class="w-3 h-3"></i>
+                                        <span>Eliminar seleccionadas</span>
+                                    </button>
+                                </div>
+
+                                <!-- Fila 2: Controles de lote (Color + 360° + Pieza + Aplicar) -->
+                                <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-brand-gold/25">
+                                    <!-- Color del lote -->
+                                    <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-xl border border-gray-200">
+                                        <input type="color" id="batch-color-hex" value="#152942" title="Tono del lote" class="w-6 h-6 rounded border border-gray-300 cursor-pointer bg-white p-0.5 shrink-0">
+                                        <input type="text" id="batch-color-name" placeholder="Color (opcional)" class="w-28 sm:w-36 px-1.5 py-0.5 text-[11px] font-medium text-brand-navy focus:outline-none">
+                                        <div id="batch-quick-colors" class="hidden sm:flex items-center gap-1 pl-1.5 border-l border-gray-200"></div>
+                                    </div>
+
+                                    <!-- Conjunto 360° y nombre de pieza -->
+                                    <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-xl border border-gray-200">
+                                        <select id="batch-spin-action" class="text-[11px] font-bold text-brand-navy bg-transparent focus:outline-none cursor-pointer pr-1">
+                                            <option value="keep">360°: Sin cambios</option>
+                                            <option value="enable">↻ Marcar como 360°</option>
+                                            <option value="disable">Quitar 360°</option>
+                                        </select>
+                                        <input type="text" id="batch-spin-label" placeholder="Pieza (ej: Camisa, Pantalón)" class="hidden w-36 sm:w-44 px-2 py-0.5 rounded-lg border border-brand-gold/45 bg-brand-cream/40 text-[11px] font-bold text-brand-navy placeholder:font-normal placeholder:text-gray-400 focus:outline-none focus:border-brand-navy">
+                                    </div>
+
+                                    <!-- Botón Aplicar -->
+                                    <button type="button" id="btn-batch-apply" disabled class="ml-auto px-3.5 py-1.5 rounded-xl bg-brand-navy hover:bg-brand-navyDark disabled:opacity-40 disabled:cursor-not-allowed text-brand-gold text-[11px] font-extrabold tracking-wide shadow-sm transition cursor-pointer flex items-center gap-1.5">
+                                        <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+                                        <span id="btn-batch-apply-label">Aplicar a seleccionadas</span>
+                                    </button>
+                                </div>
+                            </div>
+
                             <div id="staged-images-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                                 <!-- Tarjetas de imagen con selector de color inyectadas dinámicamente -->
                             </div>
@@ -642,6 +694,6 @@
 
     <!-- Scripts de Configuración & Lógica Administrativa -->
     <script src="js/supabase-config.js?v=20261210_03"></script>
-    <script src="js/admin.js?v=20261228_05"></script>
+    <script src="js/admin.js?v=20261229_01"></script>
 </body>
 </html>

@@ -850,31 +850,26 @@
             <!-- Columna Izquierda: Previsualización de Imagen con Lupa Textil & Galería Multi-vista -->
             <div class="md:w-1/2 flex flex-col bg-gray-50 border-b md:border-b-0 md:border-r border-gray-100 relative shrink-0 min-h-0">
                 <div id="modal-image-container" class="h-[32dvh] min-h-[200px] max-h-[265px] sm:h-[36dvh] sm:max-h-[320px] md:h-auto md:max-h-none md:min-h-0 md:flex-1 relative overflow-hidden bg-[#f5efe8] flex items-center justify-center select-none">
-                    <img id="modal-image" src="" alt="" draggable="false" class="w-full h-full object-contain object-center">
+                    <!-- Fondo difuminado automático para fundir bordes de cualquier color o sombreado -->
+                    <img id="modal-image-backdrop" src="" alt="" aria-hidden="true" draggable="false" class="absolute inset-0 w-full h-full object-cover object-center scale-110 blur-2xl opacity-90 pointer-events-none select-none">
+                    <img id="modal-image" src="" alt="" draggable="false" class="relative z-[1] w-full h-full object-contain object-center">
                     <span id="modal-rubro" class="absolute top-3 left-3 sm:top-4 sm:left-4 px-2.5 sm:px-3 py-1 bg-brand-navy/90 backdrop-blur-sm text-brand-gold text-[10px] sm:text-xs font-bold rounded-full uppercase tracking-wider shadow-sm z-10 pointer-events-none max-w-[65%] truncate"></span>
 
-                    <!-- Indicador de ángulo en modo Visor 360° (desplazado en móvil para no chocar con botón cerrar) -->
-                    <span id="modal-spin-angle-badge" class="hidden absolute top-3 right-12 sm:top-4 sm:right-14 md:right-4 px-2 sm:px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm text-brand-navy text-[10px] sm:text-[11px] font-mono font-extrabold border border-brand-gold/50 shadow-sm z-10 pointer-events-none">
-                        ↻ 360° · 0°
-                    </span>
-
-                    <!-- Controles inferiores de Giro 360° (visibles solo en vista 360°) -->
-                    <div id="modal-spin-controls" class="hidden absolute bottom-2.5 left-2.5 sm:bottom-3.5 sm:left-3.5 z-10 flex items-center gap-1.5">
-                        <button id="modal-spin-autoplay-btn" type="button"
-                                class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-brand-navy hover:bg-brand-navyDark text-brand-gold text-[10px] sm:text-[11px] font-bold flex items-center gap-1.5 border border-brand-gold/50 shadow-md transition cursor-pointer">
-                            <i id="modal-spin-autoplay-icon" data-lucide="play" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i>
-                            <span id="modal-spin-autoplay-label">Giro auto</span>
+                    <!-- Controles inferiores izquierdos (deja libre la esquina inferior derecha para el isotipo LOYLIZ) -->
+                    <div class="absolute bottom-2.5 left-2.5 sm:bottom-3.5 sm:left-3.5 z-10 flex items-center gap-1.5 max-w-[calc(100%-4.5rem)]">
+                        <!-- Indicador / Botón de Zoom -->
+                        <button id="modal-zoom-hint" type="button" class="hidden px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-brand-navy/85 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-semibold flex items-center gap-1.5 border border-brand-gold/40 shadow-md transition-all duration-300 pointer-events-none shrink-0">
+                            <i data-lucide="zoom-in" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-brand-gold"></i>
+                            <span id="modal-zoom-hint-label">Acercar · Zoom</span>
                         </button>
-                        <span id="modal-spin-drag-hint" class="inline-flex items-center gap-1 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-full bg-white/90 backdrop-blur-sm text-brand-navy text-[9.5px] sm:text-[10px] font-bold border border-gray-200 shadow-sm pointer-events-none">
-                            <span>↔ Gira</span>
-                        </span>
-                    </div>
 
-                    <!-- Indicador / Botón de Zoom -->
-                    <button id="modal-zoom-hint" type="button" class="hidden absolute bottom-2.5 right-2.5 sm:bottom-3.5 sm:right-3.5 z-10 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-brand-navy/85 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-semibold flex items-center gap-1.5 border border-brand-gold/40 shadow-md transition-all duration-300 pointer-events-none">
-                        <i data-lucide="zoom-in" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-brand-gold"></i>
-                        <span id="modal-zoom-hint-label">Acercar · Zoom</span>
-                    </button>
+                        <!-- Indicador de giro manual 360° (visible solo en vista 360°) -->
+                        <div id="modal-spin-controls" class="hidden flex items-center gap-1.5">
+                            <span id="modal-spin-drag-hint" class="inline-flex items-center gap-1 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-full bg-white/90 backdrop-blur-sm text-brand-navy text-[9.5px] sm:text-[10px] font-bold border border-gray-200 shadow-sm pointer-events-none whitespace-nowrap">
+                                <span>↔ Gira</span>
+                            </span>
+                        </div>
+                    </div>
                     
                     <!-- Estado Placeholder Brandeado si no hay fotografías subidas -->
                     <div id="modal-empty-photos-badge" class="hidden absolute bottom-3 left-3 right-3 text-center bg-brand-navy/90 backdrop-blur-sm text-brand-gold text-[11px] font-semibold py-2 px-3 rounded-xl border border-brand-gold/30 shadow-md pointer-events-none">
@@ -1155,7 +1150,7 @@
     <!-- Scripts: Configuración Supabase, Servicio de Catálogo, Carrusel Hero y Lógica LOYLIZ -->
     <script src="js/supabase-config.js?v=20261210_03"></script>
     <script src="js/catalog-service.js?v=20261228_04"></script>
-    <script src="js/main.js?v=20261228_09"></script>
+    <script src="js/main.js?v=20261229_05"></script>
     <script src="js/hero-carousel.js?v=20261217_02"></script>
     <script>
         // Init Lucide Icons

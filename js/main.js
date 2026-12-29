@@ -21,7 +21,6 @@ let modalSpinState = {
     groupId: '',
     groupLabel: '360°',
     frameIndex: 0,
-    timer: null,
     zoomEnabled: false,
     dragging: false,
     startX: 0,
@@ -205,24 +204,23 @@ function renderCatalog(items) {
 
                     <div class="absolute inset-0 bg-brand-navy/10 group-hover:bg-brand-navy/0 transition-colors pointer-events-none"></div>
 
-                    <!-- Barra superior de badges (sin solapamiento entre categoría y vistas/colores) -->
+                    <!-- Barra superior: categoría completa sin competencia de badges -->
                     <div class="absolute top-3 inset-x-3 flex items-start justify-between gap-2 z-10 pointer-events-none">
                         <span class="bg-brand-navy/90 backdrop-blur-sm text-brand-gold text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-md shadow-sm truncate min-w-0">
                             ${item.rubroLabel}
                         </span>
-                        <div class="flex items-center gap-1 shrink-0">
-                            ${item.hasSpin360 ? `
-                                <span class="bg-brand-navy/90 backdrop-blur-sm text-brand-gold text-[10px] font-extrabold px-2 py-1 rounded-full shadow-sm border border-brand-gold/45 whitespace-nowrap">
-                                    ↻ 360°
-                                </span>
-                            ` : ''}
-                            ${hasGallery ? `
-                                <span class="bg-brand-navy/85 backdrop-blur-sm text-brand-gold text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1 shadow-sm border border-brand-gold/30 whitespace-nowrap">
-                                    <i data-lucide="camera" class="w-3 h-3 text-brand-gold"></i> ${hasColorVariants ? `${colorVariants.length} colores` : `${item.images.length} vistas`}
-                                </span>
-                            ` : ''}
-                        </div>
+                        ${hasGallery && !hasColorVariants ? `
+                            <span class="bg-brand-navy/85 backdrop-blur-sm text-brand-gold text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1 shadow-sm border border-brand-gold/30 whitespace-nowrap shrink-0">
+                                <i data-lucide="camera" class="w-3 h-3 text-brand-gold"></i> ${item.images.length} vistas
+                            </span>
+                        ` : ''}
                     </div>
+
+                    ${item.hasSpin360 ? `
+                        <span class="absolute bottom-3 right-3 z-10 pointer-events-none bg-brand-navy/85 backdrop-blur-sm text-brand-gold text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-sm border border-brand-gold/45 whitespace-nowrap">
+                            ↻ 360°
+                        </span>
+                    ` : ''}
 
                     <!-- Acción Rápida en Hover -->
                     <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-brand-navy/30 z-10">
@@ -426,19 +424,12 @@ function updateModalWhatsappLink() {
 }
 
 /**
- * Detiene el auto-giro 360° del modal si está activo
+ * Sincroniza el fondo difuminado del modal con la imagen activa
  */
-function stopModalAutoSpin() {
-    if (modalSpinState.timer) {
-        clearInterval(modalSpinState.timer);
-        modalSpinState.timer = null;
-    }
-    const label = document.getElementById('modal-spin-autoplay-label');
-    const icon = document.getElementById('modal-spin-autoplay-icon');
-    if (label) label.textContent = 'Giro auto';
-    if (icon) {
-        icon.setAttribute('data-lucide', 'play');
-        if (window.lucide) lucide.createIcons();
+function syncModalImageBackdrop(src) {
+    const backdrop = document.getElementById('modal-image-backdrop');
+    if (backdrop && src && backdrop.src !== src) {
+        backdrop.src = src;
     }
 }
 
@@ -451,17 +442,11 @@ function setModalSpinFrame(index) {
     const total = frames.length;
     modalSpinState.frameIndex = ((index % total) + total) % total;
     const modalImage = document.getElementById('modal-image');
-    const angleBadge = document.getElementById('modal-spin-angle-badge');
     if (modalImage) {
-        modalImage.src = frames[modalSpinState.frameIndex];
+        const frameSrc = frames[modalSpinState.frameIndex];
+        modalImage.src = frameSrc;
+        syncModalImageBackdrop(frameSrc);
         modalImage.style.opacity = '1';
-    }
-    if (angleBadge) {
-        const deg = Math.round((modalSpinState.frameIndex / total) * 360);
-        const prefix = modalSpinState.groupLabel && modalSpinState.groupLabel !== '360°'
-            ? `↻ ${modalSpinState.groupLabel}`
-            : '↻ 360°';
-        angleBadge.textContent = `${prefix} · ${deg}°`;
     }
 }
 
@@ -471,7 +456,6 @@ function setModalSpinFrame(index) {
 function setModalSpinMode(enable, frames = [], preserveAngle = false, groupMeta = null) {
     const imgContainer = document.getElementById('modal-image-container');
     const spinControls = document.getElementById('modal-spin-controls');
-    const angleBadge = document.getElementById('modal-spin-angle-badge');
     const zoomHintLabel = document.getElementById('modal-zoom-hint-label');
     const dragHint = document.getElementById('modal-spin-drag-hint');
 
@@ -485,10 +469,6 @@ function setModalSpinMode(enable, frames = [], preserveAngle = false, groupMeta 
             img.src = u;
         });
 
-        const wasAutoSpinning = Boolean(modalSpinState.timer);
-        if (!preserveAngle || !wasAutoSpinning) {
-            stopModalAutoSpin();
-        }
         modalSpinState.active = true;
         modalSpinState.frames = frames;
         modalSpinState.groupId = (groupMeta && groupMeta.id) || '360';
@@ -504,13 +484,11 @@ function setModalSpinMode(enable, frames = [], preserveAngle = false, groupMeta 
             imgContainer.classList.remove('zoom-enabled', 'is-spin-zoom-enabled', 'is-spin-dragging');
         }
         if (spinControls) spinControls.classList.remove('hidden');
-        if (angleBadge) angleBadge.classList.remove('hidden');
         if (dragHint) dragHint.classList.remove('opacity-0');
         if (zoomHintLabel) zoomHintLabel.textContent = 'Acercar · Zoom';
 
         setModalSpinFrame(modalSpinState.frameIndex);
     } else {
-        stopModalAutoSpin();
         modalSpinState.active = false;
         modalSpinState.frames = [];
         modalSpinState.zoomEnabled = false;
@@ -521,7 +499,6 @@ function setModalSpinMode(enable, frames = [], preserveAngle = false, groupMeta 
             imgContainer.classList.toggle('zoom-enabled', modalHasRealPhotos);
         }
         if (spinControls) spinControls.classList.add('hidden');
-        if (angleBadge) angleBadge.classList.add('hidden');
         if (zoomHintLabel) zoomHintLabel.textContent = 'Acercar · Zoom';
     }
 }
@@ -702,6 +679,7 @@ function openProductModal(id) {
     modalImage.onerror = function () {
         this.onerror = null;
         this.src = fallbackPlaceholder;
+        syncModalImageBackdrop(fallbackPlaceholder);
         modalHasRealPhotos = false;
         resetModalZoom();
         if (imgContainer) imgContainer.classList.remove('zoom-enabled');
@@ -709,6 +687,7 @@ function openProductModal(id) {
         if (emptyBadge) emptyBadge.classList.remove('hidden');
     };
     modalImage.src = initialImgUrl;
+    syncModalImageBackdrop(initialImgUrl);
     modalImage.alt = initialVariant ? `${nombre} - ${initialVariant.nombre}` : nombre;
     modalImage.style.opacity = '1';
 
@@ -723,6 +702,7 @@ function openProductModal(id) {
         modalImage.style.opacity = '0.2';
         setTimeout(() => {
             modalImage.src = targetSrc;
+            syncModalImageBackdrop(targetSrc);
             if (targetAlt) modalImage.alt = targetAlt;
             modalImage.style.opacity = '1';
         }, 140);
@@ -797,7 +777,7 @@ function openProductModal(id) {
         const validGroups = Array.isArray(spinGroups) ? spinGroups.filter(g => g && Array.isArray(g.urls) && g.urls.length >= 2) : [];
         const totalThumbCount = uniqueImgs.length + validGroups.length;
 
-        if (hasRealPhotos && totalThumbCount > 1) {
+        if (hasRealPhotos && totalThumbCount >= 1) {
             galleryContainer.classList.remove('hidden');
 
             uniqueImgs.forEach((imgSrc, idx) => {
@@ -1061,7 +1041,6 @@ function initCardTilt() {
 function initModalTextileZoom() {
     const imgContainer = document.getElementById('modal-image-container');
     const modalImage = document.getElementById('modal-image');
-    const autoplayBtn = document.getElementById('modal-spin-autoplay-btn');
     const zoomHintBtn = document.getElementById('modal-zoom-hint');
     const zoomHintLabel = document.getElementById('modal-zoom-hint-label');
     const spinControls = document.getElementById('modal-spin-controls');
@@ -1079,41 +1058,11 @@ function initModalTextileZoom() {
         modalImage.style.transformOrigin = `${pctX.toFixed(1)}% ${pctY.toFixed(1)}%`;
     }
 
-    // Botón Giro automático en modo 360°
-    if (autoplayBtn) {
-        autoplayBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (!modalSpinState.active) return;
-            if (modalSpinState.timer) {
-                stopModalAutoSpin();
-            } else {
-                // Desactivar zoom si estaba activo para girar limpio
-                modalSpinState.zoomEnabled = false;
-                resetModalZoom();
-                imgContainer.classList.remove('is-spin-zoom-enabled');
-                if (zoomHintLabel) zoomHintLabel.textContent = 'Acercar · Zoom';
-                if (dragHint) dragHint.classList.remove('opacity-0');
-
-                modalSpinState.timer = setInterval(() => {
-                    setModalSpinFrame(modalSpinState.frameIndex + 1);
-                }, 420);
-                const label = document.getElementById('modal-spin-autoplay-label');
-                const icon = document.getElementById('modal-spin-autoplay-icon');
-                if (label) label.textContent = 'Pausar';
-                if (icon) {
-                    icon.setAttribute('data-lucide', 'pause');
-                    if (window.lucide) lucide.createIcons();
-                }
-            }
-        });
-    }
-
     // Botón alternar Zoom <-> Giro 360° cuando el Visor 360° está activo
     if (zoomHintBtn) {
         zoomHintBtn.addEventListener('click', (e) => {
             if (!modalSpinState.active) return;
             e.stopPropagation();
-            stopModalAutoSpin();
             modalSpinState.zoomEnabled = !modalSpinState.zoomEnabled;
             resetModalZoom();
             imgContainer.classList.toggle('is-spin-zoom-enabled', modalSpinState.zoomEnabled);
@@ -1133,7 +1082,6 @@ function initModalTextileZoom() {
     // Arrastre horizontal con mouse en modo 360°
     imgContainer.addEventListener('mousedown', (e) => {
         if (!modalSpinState.active || modalSpinState.zoomEnabled || isOverSpinUI(e.target)) return;
-        stopModalAutoSpin();
         modalSpinState.dragging = true;
         modalSpinState.startX = e.clientX;
         modalSpinState.startFrameIndex = modalSpinState.frameIndex;
@@ -1158,7 +1106,6 @@ function initModalTextileZoom() {
     imgContainer.addEventListener('touchstart', (e) => {
         if (!modalSpinState.active || modalSpinState.zoomEnabled || isOverSpinUI(e.target)) return;
         if (e.touches.length === 1) {
-            stopModalAutoSpin();
             modalSpinState.dragging = true;
             modalSpinState.startX = e.touches[0].clientX;
             modalSpinState.startFrameIndex = modalSpinState.frameIndex;
