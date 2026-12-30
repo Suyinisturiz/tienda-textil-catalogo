@@ -424,16 +424,6 @@ function updateModalWhatsappLink() {
 }
 
 /**
- * Sincroniza el fondo difuminado del modal con la imagen activa
- */
-function syncModalImageBackdrop(src) {
-    const backdrop = document.getElementById('modal-image-backdrop');
-    if (backdrop && src && backdrop.src !== src) {
-        backdrop.src = src;
-    }
-}
-
-/**
  * Muestra un fotograma específico de la secuencia 360° activa en el modal
  */
 function setModalSpinFrame(index) {
@@ -443,9 +433,7 @@ function setModalSpinFrame(index) {
     modalSpinState.frameIndex = ((index % total) + total) % total;
     const modalImage = document.getElementById('modal-image');
     if (modalImage) {
-        const frameSrc = frames[modalSpinState.frameIndex];
-        modalImage.src = frameSrc;
-        syncModalImageBackdrop(frameSrc);
+        modalImage.src = frames[modalSpinState.frameIndex];
         modalImage.style.opacity = '1';
     }
 }
@@ -679,7 +667,6 @@ function openProductModal(id) {
     modalImage.onerror = function () {
         this.onerror = null;
         this.src = fallbackPlaceholder;
-        syncModalImageBackdrop(fallbackPlaceholder);
         modalHasRealPhotos = false;
         resetModalZoom();
         if (imgContainer) imgContainer.classList.remove('zoom-enabled');
@@ -687,7 +674,6 @@ function openProductModal(id) {
         if (emptyBadge) emptyBadge.classList.remove('hidden');
     };
     modalImage.src = initialImgUrl;
-    syncModalImageBackdrop(initialImgUrl);
     modalImage.alt = initialVariant ? `${nombre} - ${initialVariant.nombre}` : nombre;
     modalImage.style.opacity = '1';
 
@@ -702,7 +688,6 @@ function openProductModal(id) {
         modalImage.style.opacity = '0.2';
         setTimeout(() => {
             modalImage.src = targetSrc;
-            syncModalImageBackdrop(targetSrc);
             if (targetAlt) modalImage.alt = targetAlt;
             modalImage.style.opacity = '1';
         }, 140);

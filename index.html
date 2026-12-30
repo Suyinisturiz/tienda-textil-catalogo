@@ -38,7 +38,7 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="css/styles.css?v=20261228_03">
+    <link rel="stylesheet" href="css/styles.css?v=20261230_01">
 </head>
 <body class="bg-white text-gray-800 font-sans antialiased overflow-x-hidden selection:bg-brand-gold selection:text-brand-navy">
 
@@ -848,10 +848,8 @@
             </button>
 
             <!-- Columna Izquierda: Previsualización de Imagen con Lupa Textil & Galería Multi-vista -->
-            <div class="md:w-1/2 flex flex-col bg-gray-50 border-b md:border-b-0 md:border-r border-gray-100 relative shrink-0 min-h-0">
-                <div id="modal-image-container" class="h-[32dvh] min-h-[200px] max-h-[265px] sm:h-[36dvh] sm:max-h-[320px] md:h-auto md:max-h-none md:min-h-0 md:flex-1 relative overflow-hidden bg-[#f5efe8] flex items-center justify-center select-none">
-                    <!-- Fondo difuminado automático para fundir bordes de cualquier color o sombreado -->
-                    <img id="modal-image-backdrop" src="" alt="" aria-hidden="true" draggable="false" class="absolute inset-0 w-full h-full object-cover object-center scale-110 blur-2xl opacity-90 pointer-events-none select-none">
+            <div class="md:w-[44%] flex flex-col bg-gray-50 border-b md:border-b-0 md:border-r border-gray-100 relative shrink-0 min-h-0">
+                <div id="modal-image-container" class="h-[32dvh] min-h-[200px] max-h-[265px] sm:h-[36dvh] sm:max-h-[320px] md:h-auto md:max-h-none md:min-h-0 md:flex-1 relative overflow-hidden bg-loyliz-monogram flex items-center justify-center select-none">
                     <img id="modal-image" src="" alt="" draggable="false" class="relative z-[1] w-full h-full object-contain object-center">
                     <span id="modal-rubro" class="absolute top-3 left-3 sm:top-4 sm:left-4 px-2.5 sm:px-3 py-1 bg-brand-navy/90 backdrop-blur-sm text-brand-gold text-[10px] sm:text-xs font-bold rounded-full uppercase tracking-wider shadow-sm z-10 pointer-events-none max-w-[65%] truncate"></span>
 
@@ -887,7 +885,7 @@
             </div>
 
             <!-- Columna Derecha: Ficha Técnica con Scroll Amplio en Móvil y CTA Fijo Inferior -->
-            <div class="md:w-1/2 flex-1 flex flex-col md:h-full min-h-0 bg-white">
+            <div class="md:w-[56%] flex-1 flex flex-col md:h-full min-h-0 bg-white">
                 <div id="modal-body-scroll" class="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 pb-3 sm:pb-4">
                     <span id="modal-code" class="text-[11px] sm:text-xs font-mono text-gray-400 block mb-0.5 sm:mb-1">REF: --</span>
                     <h3 id="modal-title" class="font-display font-extrabold text-xl sm:text-2xl text-brand-navy mb-1.5 sm:mb-2 leading-tight md:pr-8"></h3>
@@ -1150,7 +1148,7 @@
     <!-- Scripts: Configuración Supabase, Servicio de Catálogo, Carrusel Hero y Lógica LOYLIZ -->
     <script src="js/supabase-config.js?v=20261210_03"></script>
     <script src="js/catalog-service.js?v=20261228_04"></script>
-    <script src="js/main.js?v=20261229_05"></script>
+    <script src="js/main.js?v=20261230_01"></script>
     <script src="js/hero-carousel.js?v=20261217_02"></script>
     <script>
         // Init Lucide Icons

@@ -1,6 +1,6 @@
 # Estado del Proyecto & Bitácora Multi-Equipo (Handoff)
 
-> **Última actualización:** 2026-12-29  
+> **Última actualización:** 2026-12-30  
 > **Rama activa:** `main`  
 > **Propósito:** Mantener el hilo exacto del proyecto al cambiar entre equipos (oficina, casa, laptop).
 
@@ -28,7 +28,22 @@ npx http-server -p 8080 -c-1
 
 ---
 
-## 2. Completado recientemente (2026-12-29)
+## 2. Completado recientemente (2026-12-30)
+
+### A. Skill de Producción Fotográfica LOYLIZ (`.agents/skills/loyliz-catalogo-imagenes/`)
+- **Skill instalada y optimizada para Antigravity:** Creada `SKILL.md` con recursos visuales locales (`assets/paleta-loyliz.png` y `assets/isotipos-loyliz.png`) y 5 modos claros (`A` cuerpo completo con modelo, `B` conjunto sin modelo, `C` solo una pieza aislada, `D` variantes de color y `E` serie 360° en 8 ángulos).
+- **Reglas anti-parpadeo y anti-saturación para 360°:** Fondo `#FAECDA` 100 % plano sin sombra de pared ni degradados, proporción uniforme `3:4` en los 8 frames y generación controlada en tandas de **2 en 2** para evitar errores `503`.
+
+### B. Modal del Catálogo con Fondo Monograma Fijo LOYLIZ (`index.html`, `css/styles.css`, `js/main.js`)
+- **Fondo monograma SVG fijo (`.bg-loyliz-monogram`):** Reemplazado el fondo difuminado (`#modal-image-backdrop`) por un patrón vectorial discreto con los isotipos LOYLIZ en los tonos oficiales sobre Marfil Cálido `#FAECDA`, eliminando el parpadeo lateral al girar en 360°.
+- **Proporción equilibrada en escritorio (`44 %` foto / `56 %` ficha):** Reduce el espacio lateral sobrante en fotos verticales (`3:4` / `4:5`) y amplía el área de lectura de la ficha técnica. Cache-busting actualizado a `?v=20261230_01`.
+
+### C. Serie 360° Camisa Set Clínico Nova (`LLZ-MED-95`) en Midnight Navy (`#152942`)
+- Generados y guardados los 8 ángulos (`0°` a `315°`) en `img/productos/camisa-scrub-franja-360/midnight-navy/` (`camisa-01-000.jpg` .. `camisa-08-315.jpg`), listos para auto-detección en `admin.html`.
+
+---
+
+## 2A. Completado anteriormente (2026-12-29)
 
 ### A. Pulido del Modal, Visor 360° y Tarjetas del Catálogo (`index.html`, `js/main.js`)
 - **Tarjetas del catálogo más limpias:** Categoría superior sin competencia de badges, se oculta `N colores` cuando hay *swatches* y se reubica `↻ 360°` en la esquina inferior derecha.
@@ -43,7 +58,7 @@ npx http-server -p 8080 -c-1
 
 ---
 
-## 2A. Completado anteriormente (2026-12-28)
+## 2B. Completado anteriormente (2026-12-28)
 
 ### A. Visor Interactivo 360° Multi-Color y Multi-Pieza en el Catálogo (`index.html`, `admin.html`, `css/styles.css`, `js/main.js`, `js/admin.js`, `js/catalog-service.js`)
 - **Sin migraciones SQL:** Soporte completo de secuencias giratorias `360°` guardadas en `productos.especificaciones.variantes_color[].spin360Groups` (`[{ id, label, urls }]`) y retrocompatible con `spin360Urls` / `spin_360`.
@@ -63,7 +78,7 @@ npx http-server -p 8080 -c-1
 
 ---
 
-## 2B. Completado anteriormente (2026-12-17)
+## 2C. Completado anteriormente (2026-12-17)
 
 ### A. Gestor en Vivo del Carrusel Hero (`admin.html`, `js/admin.js`, `js/hero-carousel.js`)
 - **Sin migraciones SQL:** Configuración guardada en `catalogo-loyliz/hero/slides.json` dentro de Supabase Storage.
@@ -111,16 +126,18 @@ npx http-server -p 8080 -c-1
 
 ## 4. Pendientes sugeridos para la próxima sesión
 
-1. **Seguir cargando modelos reales de cada línea en `admin.html`:**
+1. **Completar serie 360° del Pantalón Set Clínico Nova (`LLZ-MED-95`) en Vinotinto (`#5c222f`):**
+   - Al restablecerse la cuota de generación de imágenes, ejecutar `/loyliz-catalogo-imagenes` (Modo C + Modo E, fondo `#FAECDA` 100 % plano, `3:4`, de 2 en 2) y guardar en `img/productos/pantalon-nova-360/vinotinto/`.
+2. **Seguir cargando modelos reales de cada línea en `admin.html`:**
    - **Set Clínico Tokio (`LLZ-MED-96`)** ya quedó publicado en *Línea Sanitaria & Quirúrgica* con sus 3 colores + vistas 360° de pantalón y camisa.
    - Continuar con las demás líneas (*Jerseys Deportivos LVBP*, *Colecciones Temáticas & Casual*, *Franelas & Básicos Premium*, *Uniformes Corporativos*, *Infantil & Juvenil*).
-2. **Publicar el Sweater Hoodie Hello Kitty con variantes de color en `admin.html`:**
+3. **Publicar el Sweater Hoodie Hello Kitty con variantes de color en `admin.html`:**
    - Subir las 4 fotos **Fucsia** (`#C91B62`) y las 4 fotos **Blanco Puro** desde `img/productos/sweater-hello-kitty-blanco/` (`#F8FAFC`).
-3. **Terminar de personalizar fotografías reales de portada desde `admin.html`:**
+4. **Terminar de personalizar fotografías reales de portada desde `admin.html`:**
    - Revisar fotos definitivas del **Carrusel Hero**, de las **6 Líneas de Confección** y reemplazar fotos de stock en `#calidad` si se requiere.
-4. **Limpiar registros de prueba en Supabase (`admin.html`):**
+5. **Limpiar registros de prueba en Supabase (`admin.html`):**
    - Eliminar o reemplazar modelos de prueba restantes (ej. `LLZ-KID-58`, `LLZ-BAS-29`) cuando se carguen prendas reales de esas líneas.
-5. **Limpieza opcional del repositorio:**
+6. **Limpieza opcional del repositorio:**
    - Revisar y eliminar la carpeta duplicada `img/productos/sweater-snoopy/Logos/` (los logos oficiales viven en `img/logos/`).
 
 ---

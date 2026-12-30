@@ -82,6 +82,20 @@
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cg fill='none' stroke='%23FAECDA' stroke-opacity='0.045' stroke-width='0.7'%3E%3Cpath d='M0 20L20 0M-5 5L5 -5M15 25L25 15'/%3E%3C/g%3E%3C/svg%3E");
 }
 
+/* Fondo editorial fijo con monograma sutil de isotipos LOYLIZ para el modal */
+.bg-loyliz-monogram {
+    background-color: #FAECDA;
+    background-image:
+        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.36) 0%, rgba(250, 236, 218, 0) 64%, rgba(21, 41, 66, 0.045) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112' viewBox='0 0 112 112'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(14 14) scale(0.76)' stroke='%23152942' stroke-opacity='0.085' stroke-width='2.7'%3E%3Cpath d='M10 10 H30 L20 22.5 Z M20 22.5 V31 M7.5 28.5 Q14 23 20 31 Q26 23 32.5 28.5'/%3E%3C/g%3E%3Cg transform='translate(70 70) scale(0.76)' stroke='%23B36573' stroke-opacity='0.095' stroke-width='2.7'%3E%3Cpath d='M10 10 H30 L20 22.5 Z M20 22.5 V31 M7.5 28.5 Q14 23 20 31 Q26 23 32.5 28.5'/%3E%3C/g%3E%3Cg transform='translate(70 14) scale(0.76)' stroke='%23D48C95' stroke-opacity='0.11' stroke-width='2.5'%3E%3Cpath d='M10 10 H30 L20 22.5 Z M20 22.5 V31 M7.5 28.5 Q14 23 20 31 Q26 23 32.5 28.5'/%3E%3C/g%3E%3Cg transform='translate(14 70) scale(0.76)' stroke='%23060E11' stroke-opacity='0.06' stroke-width='2.5'%3E%3Cpath d='M10 10 H30 L20 22.5 Z M20 22.5 V31 M7.5 28.5 Q14 23 20 31 Q26 23 32.5 28.5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    background-size: 100% 100%, 112px 112px;
+    background-repeat: no-repeat, repeat;
+}
+
+#modal-image-container #modal-image {
+    filter: drop-shadow(0 8px 22px rgba(21, 41, 66, 0.08));
+}
+
 /* Detalle artístico de doble pespunte sutil */
 .stitch-accent {
     background-image: linear-gradient(135deg, rgb(var(--color-cream) / 0.45) 0%, #ffffff 55%, rgb(var(--color-cream) / 0.3) 100%);
